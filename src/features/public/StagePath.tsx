@@ -63,7 +63,7 @@ export function StagePath() {
             key={stage.key}
             className="group relative flex min-w-0 flex-1 cursor-default flex-col items-center gap-2.5 text-center"
           >
-            {index > 0 && <Rail strength={RAIL_STRENGTH[index - 1]} />}
+            {index > 0 && <Rail />}
 
             <span
               className="flex h-12 w-12 items-center justify-center rounded-full transition-[transform,box-shadow] duration-300 group-hover:scale-110"
@@ -90,55 +90,45 @@ export function StagePath() {
 }
 
 /**
- * How bright each of the four stretches is, left to right.
+ * The hint of a line between a node and the one before it.
  *
- * The one rule this replaces was a gradient: lavender where it began, white
- * through the middle, lavender again at the end. That shape is worth keeping —
- * it is what made the row read as one lit path rather than four dashes — so
- * each stretch carries the brightness the gradient had at its own position.
- */
-const RAIL_STRENGTH = [10, 60, 60, 10];
-
-/**
- * The lit stretch between a node and the one before it.
+ * Two things were wrong with the rule this replaces, and only one of them was
+ * the crossing. A single absolutely positioned line spanned the row, and such
+ * an element paints after its parent's in-flow content whatever the source
+ * order says — so the opaque discs were never going to cover it. Drawn per
+ * gap it has nothing to cross. But it was also the brightest thing in the
+ * strip: white at the centre with a 14px glow, louder than the icons it was
+ * there to connect.
  *
- * There was a single rule across the whole row, and it ran visibly through
- * all five icons. That is not a z-index slip to patch: an absolutely
- * positioned element paints after its parent's in-flow content whatever the
- * source order says, so the discs were never going to cover it — and making
- * them cover it would only have hidden the crossing behind five opaque
- * circles, leaving the line butted hard against each one.
- *
- * Four separate stretches have nothing to cross. Each stops `--rail-clear`
- * short of a node's centre — 6px outside a disc, 4px outside a hovered one —
- * and fades out before it gets there, so the line approaches the icon as
- * light rather than as a joint.
+ * So it is now a hairline and no more: `--band-rail`, the muted lavender
+ * thinned until it measures 1.70:1 against the band — solved per theme in
+ * deep.css, since both the lavender and the ground move between the two —
+ * fading to nothing well before either disc, no glow. The icons are
+ * the content and the line is grammar — it only has to say that these five
+ * are one sequence, and at this weight you read the sequence without ever
+ * looking at the line.
  *
  * The geometry is read off the row: the columns are `flex-1` from a zero
  * basis, so each is exactly as wide as the next, and the previous node's
- * centre is half a column plus one gap to the left of this one's edge.
+ * centre is half a column plus one gap to the left of this one's edge. The
+ * stretch stops `--rail-clear` short of it — 6px outside a disc, 4px outside
+ * a hovered one.
  */
-function Rail({ strength }: { strength: number }) {
-  const ink = `color-mix(in oklab, var(--band-ink) ${strength}%, var(--band-muted))`;
+function Rail() {
   return (
     <span
       aria-hidden
-      /* 16px tall around a 1px line: the room the glow needs. Centred on the
-         disc's centre, which is 24px down from the top of the row. */
+      /* A 1px line centred in a 16px box, because the box can be centred on
+         the disc's centre exactly — 24px down from the top of the row — and
+         an odd-pixel line cannot. */
       className="pointer-events-none absolute top-4 h-4"
       style={{
         left: "calc(-50% - var(--rail-gap) + var(--rail-clear))",
         right: "calc(50% + var(--rail-clear))",
-        backgroundImage: [
-          `linear-gradient(90deg, transparent 0%, ${ink} 26%, ${ink} 74%, transparent 100%)`,
-          // The halo, as a background rather than a box-shadow: a shadow is
-          // cast by the box and would end squarely at both tips, while this
-          // one follows the line's own fade out. Its vertical radius is half
-          // the element, so it reaches nothing exactly at the edge.
-          `radial-gradient(58% 50% at 50% 50%, color-mix(in oklab, ${ink} 34%, transparent) 0%, transparent 70%)`,
-        ].join(", "),
-        backgroundSize: "100% 1px, 100% 100%",
-        backgroundPosition: "center center, center center",
+        backgroundImage:
+          "linear-gradient(90deg, transparent 0%, var(--band-rail) 32%, var(--band-rail) 68%, transparent 100%)",
+        backgroundSize: "100% 1px",
+        backgroundPosition: "center center",
         backgroundRepeat: "no-repeat",
       }}
     />

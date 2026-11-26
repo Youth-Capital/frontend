@@ -66,6 +66,21 @@
     --band-warm-ink: #ffd6ff;
 
     /*
+     * The hairline joining the five stage icons under the hero.
+     *
+     * Decorative and nothing more: the row reads as a sequence from its own
+     * order and its labels, and the line is aria-hidden. So it is set to a
+     * weight rather than to a threshold — 1.70:1 against the band, there
+     * when you look for it and silent when you do not. Deliberately under
+     * the 3:1 that meaningful non-text content owes, because it carries
+     * nothing the row does not already say.
+     *
+     * Solved per theme: the lavender and the ground both move between them,
+     * so one percentage would not land on one faintness.
+     */
+    --band-rail: color-mix(in oklab, var(--band-muted) 26%, transparent);
+
+    /*
      * The ink ramp is rebound inside this surface.
      *
      * Shared controls — the language switcher, the theme toggle, the header
@@ -230,6 +245,10 @@
      picked. The fill measures 1.28:1 and may never carry a letter. */
   --band-warm: #ffd6ff;
   --band-warm-ink: #883788;
+
+  /* 34% rather than 26%: on the pale band the dark theme's percentage
+     measures 1.48:1, and this lands on the same 1.70:1 it has there. */
+  --band-rail: color-mix(in oklab, var(--band-muted) 34%, transparent);
 
   /* The light road is a solid surface, not a glow on black, so the scrim has
      to hold much further across before it lets the picture through. */
