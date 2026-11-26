@@ -1,10 +1,52 @@
 import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
 import { enUS, ru, uz } from "date-fns/locale";
 
-const LOCALES = { en: enUS, ru, uz } as const;
+import { toReformed } from "./uzbek";
+
+/**
+ * The date library's Uzbek, in the reformed alphabet.
+ *
+ * Its `uz` locale still spells the weekday and quarter names the old way —
+ * `Yakshanba`, `Dushanba`, `Chorshanba`, `CH.1`, `1-chi chorak` — along with
+ * the day periods (`tushdan keyin`, `kechqurun`) and `yildan ko'p`. None of
+ * those reach a reader through the three formatters below as they are written
+ * today: `d MMM yyyy` asks for a month name, and the strict distance only ever
+ * produces "N kun", "N oy", "N yil" and the like, none of which contain a
+ * reformed letter.
+ *
+ * Which is exactly why this wrapper is here rather than a note in a review. The
+ * next `EEEE` added to a format string anywhere in the app would have put
+ * `Chorshanba` on the screen beside the platform's own `Çorşanba`, and nothing
+ * would have failed. Wrapping the locale's own functions means whatever it
+ * returns is converted, including strings a later version of the library adds.
+ *
+ * `match` is left alone on purpose: it parses written-out dates back, and
+ * nothing here does that — every date arrives as ISO-8601 and goes through
+ * `parseISO`. If that ever changes, the matcher is what needs the same
+ * treatment, and this is the comment that says so.
+ */
+function reformed<A extends unknown[]>(fn: (...args: A) => string) {
+  return (...args: A) => toReformed(fn(...args));
+}
+
+const uzReformed: typeof uz = {
+  ...uz,
+  localize: {
+    ...uz.localize,
+    ordinalNumber: reformed(uz.localize.ordinalNumber),
+    era: reformed(uz.localize.era),
+    quarter: reformed(uz.localize.quarter),
+    month: reformed(uz.localize.month),
+    day: reformed(uz.localize.day),
+    dayPeriod: reformed(uz.localize.dayPeriod),
+  },
+  formatDistance: reformed(uz.formatDistance),
+};
+
+const LOCALES = { en: enUS, ru, uz: uzReformed } as const;
 
 const resolveLocale = (language: string) =>
-  LOCALES[language.split("-")[0] as keyof typeof LOCALES] ?? uz;
+  LOCALES[language.split("-")[0] as keyof typeof LOCALES] ?? uzReformed;
 
 export function formatDate(value: string | null | undefined, language = "uz"): string {
   if (!value) return "—";

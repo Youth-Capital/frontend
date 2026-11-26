@@ -148,8 +148,64 @@ LANGUAGES.forEach((language, index) => {
   }
 });
 
+/**
+ * The Uzbek file must stay in the reformed alphabet.
+ *
+ * `O' o'`, `G' g'`, `Sh sh` and `Ch ch` became `Ö ö`, `Ğ ğ`, `Ş ş` and `Ç ç`.
+ * All 1059 strings were converted at once, and nothing about adding the
+ * 1060th stops it being written the old way — i18next renders whatever is
+ * there, so the first notice would be a screenshot with one line out of step.
+ *
+ * The exceptions are listed rather than inferred, because `sh` and `ch` are
+ * ordinary English pairs and this file legitimately contains English words.
+ */
+const ALPHABET_EXCEPTIONS = [
+  // English words sitting untranslated in the Uzbek file.
+  "Dashboard",
+  "dashboard",
+  "Matching",
+  "matching",
+  // The product's name. A wordmark beside the logo, spelled the same way in
+  // all three locale files and in the domain; changing it here alone would
+  // only make the three disagree. A branding decision, not an orthographic one.
+  "Yoshlar",
+  "yoshlar",
+];
+
+const OLD_ALPHABET = /[oOgG]['’‘ʻʼ]|[sScC][hH]/;
+
+function uzbekStrings(node, prefix = "") {
+  const out = [];
+  for (const [name, value] of Object.entries(node)) {
+    const path = prefix ? `${prefix}.${name}` : name;
+    if (value && typeof value === "object") out.push(...uzbekStrings(value, path));
+    else if (typeof value === "string") out.push([path, value]);
+  }
+  return out;
+}
+
+const uzbek = JSON.parse(
+  readFileSync(join(SRC, "locales", "uz", "common.json"), "utf8"),
+);
+const stale = [];
+for (const [path, value] of uzbekStrings(uzbek)) {
+  let stripped = value.replace(/\{\{[^}]*\}\}/g, " ");
+  for (const word of ALPHABET_EXCEPTIONS) stripped = stripped.split(word).join(" ");
+  if (OLD_ALPHABET.test(stripped)) stale.push([path, value]);
+}
+if (stale.length) {
+  failed = true;
+  console.error(`\nuz: ${stale.length} string(s) are not in the reformed alphabet`);
+  for (const [path, value] of stale) {
+    console.error(`   ${path}: ${value.slice(0, 80)}`);
+  }
+  console.error("   O' o' -> Ö ö,  G' g' -> Ğ ğ,  Sh sh -> Ş ş,  Ch ch -> Ç ç");
+  console.error("   (the apostrophe in ma'lumot is the tutuq belgisi and stays)");
+}
+
 if (failed) {
   console.error("\nTranslation check failed.");
   process.exit(1);
 }
 console.log("\nAll translation keys resolve in every language.");
+console.log("The Uzbek file is in the reformed alphabet.");
