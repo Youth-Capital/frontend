@@ -50,6 +50,8 @@ export interface StudentProfileStub {
   avatar: string | null;
   profile_completion: number;
   onboarding_completed: boolean;
+  /** A new account that has not finished the orientation survey yet. */
+  orientation_pending: boolean;
   target_profession_id: string | null;
 }
 
@@ -1303,4 +1305,31 @@ export interface ExternalVacancy {
   fit: "FITS" | "CAVEATS";
   note: string;
   collected_on: string;
+}
+
+/* ------------------------------------------------------ orientation survey */
+
+export type OrientationAnswer = string | string[];
+
+export interface OrientationQuestion {
+  id: string;
+  /** 1 — how you think, 2 — interests and goals. */
+  stage: 1 | 2;
+  kind: "SINGLE" | "MULTI";
+  /** Option codes; the label is `orientation.q.<id>.opt.<code>`. */
+  options: string[];
+  /** An option that cannot be combined with the others ("not decided yet"). */
+  exclusive: string;
+}
+
+export interface OrientationState {
+  status: "NOT_REQUIRED" | "PENDING" | "COMPLETED";
+  questions: OrientationQuestion[];
+  total: number;
+  answers: Record<string, OrientationAnswer>;
+  /** The question the learner was on — where the survey reopens. */
+  position: number;
+  completed_at: string | null;
+  /** The reading stored on the profile; null until the survey is finished. */
+  analysis: Record<string, unknown> | null;
 }

@@ -2156,5 +2156,106 @@
       "website": "Website",
       "verification_status": "Verification"
     }
+  },
+  "orientation": {
+    "title": "Let’s get to know you",
+    "subtitle": "7 short questions. They help Yoshlar Kapitali suggest directions, courses and tasks that suit you.",
+    "progress": "Question {{current}} of {{total}}",
+    "stage": "Stage {{n}}",
+    "stage1": "How you think",
+    "stage2": "Your interests and goals",
+    "pickOne": "Choose one option",
+    "pickMany": "You can choose several options",
+    "back": "Back",
+    "continue": "Continue",
+    "finish": "Finish",
+    "saved": "Your answers are saved as you go — you can leave and come back later.",
+    "note": "There are no right or wrong answers. This is not a test or a psychological assessment — just a starting point for recommendations.",
+    "loadError": "Couldn’t load the questions.",
+    "retry": "Try again",
+    "q": {
+      "free_day": {
+        "title": "Imagine you suddenly have a free day. What would you do?",
+        "opt": {
+          "CREATE": "Make something new: a project, a design or an idea",
+          "LEARN": "Learn about something new and interesting",
+          "SOLVE": "Try to crack a hard problem",
+          "SOCIALIZE": "Meet new people and talk ideas through",
+          "ORGANIZE": "Organise an event or a small team",
+          "HANDS_ON": "Make something useful with my own hands"
+        }
+      },
+      "idea_money": {
+        "title": "Imagine you’ve been given a small sum of money to bring an idea to life. What would you choose?",
+        "opt": {
+          "BUSINESS": "Start a small business",
+          "TECH_PRODUCT": "Build an app or a tech product",
+          "CREATIVE_BRAND": "Launch a creative project or a brand",
+          "SOCIAL_IMPACT": "Run a project that helps people",
+          "RESEARCH": "Spend it on research and new knowledge",
+          "UNSURE": "Not sure yet, but I’d like to try"
+        }
+      },
+      "hard_task": {
+        "title": "When you face a difficult task, what do you usually do?",
+        "opt": {
+          "ANALYZE": "Analyse the problem first and look for patterns",
+          "EXPERIMENT": "Try different options until one works",
+          "DISCUSS": "Talk it over with others and gather opinions",
+          "PLAN": "Make a plan and work through it step by step",
+          "RESEARCH": "Look for information and study similar solutions"
+        }
+      },
+      "satisfaction": {
+        "title": "Which result gives you the most satisfaction?",
+        "opt": {
+          "ANSWER": "Finding the answer to a hard question",
+          "CREATE": "Making something with my hands or from scratch",
+          "HELP": "Helping someone solve their problem",
+          "UNITE": "Bringing people together to reach a shared goal",
+          "ACHIEVE": "Reaching a concrete goal and seeing the result",
+          "DISCOVER": "Discovering something I didn’t know"
+        }
+      },
+      "interests": {
+        "title": "Which topics genuinely interest you?",
+        "opt": {
+          "IT": "IT and technology",
+          "BUSINESS": "Business and entrepreneurship",
+          "DESIGN": "Design and creativity",
+          "MARKETING": "Marketing and media",
+          "SCIENCE": "Science and research",
+          "FINANCE": "Finance and economics",
+          "EDUCATION": "Education and languages",
+          "ENGINEERING": "Engineering and manufacturing",
+          "MEDICINE": "Medicine and biology",
+          "SOCIAL": "Social projects",
+          "MANAGEMENT": "Management and leadership",
+          "UNDECIDED": "I haven’t decided yet"
+        }
+      },
+      "year_goal": {
+        "title": "What do you most want to achieve in the next year?",
+        "opt": {
+          "NEW_SKILL": "Learn a new profession or skill",
+          "JOB": "Find a job or an internship",
+          "OWN_PROJECT": "Start my own project or business",
+          "STUDY": "Get into university or continue my studies",
+          "FIND_DIRECTION": "Understand my interests and find a direction",
+          "EARN": "Start earning on my own"
+        }
+      },
+      "learning_style": {
+        "title": "How do you prefer to learn something new?",
+        "opt": {
+          "PRACTICE": "Practice: trying and doing it myself",
+          "VIDEO": "Videos and visual explanations",
+          "READING": "Reading and studying on my own",
+          "MENTOR": "Working with a mentor",
+          "GROUP": "Learning together with other people",
+          "MIXED": "A bit of everything"
+        }
+      }
+    }
   }
 }

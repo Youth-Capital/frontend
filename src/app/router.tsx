@@ -21,6 +21,7 @@ const ResetPasswordPage = lazy(() => import("@/features/auth/ResetPasswordPage")
 const AdminSetupPage = lazy(() => import("@/features/auth/AdminSetupPage"));
 const OnboardingPage = lazy(() => import("@/features/auth/OnboardingPage"));
 const IntakePage = lazy(() => import("@/features/auth/IntakePage"));
+const OrientationPage = lazy(() => import("@/features/auth/OrientationPage"));
 
 const StudentDashboard = lazy(() => import("@/features/student/DashboardPage"));
 const CareerPage = lazy(() => import("@/features/student/CareerPage"));
@@ -131,6 +132,17 @@ export const router = createBrowserRouter([
     element: (
       <RequireRole roles={["STUDENT"]}>
         <Lazy><IntakePage /></Lazy>
+      </RequireRole>
+    ),
+  },
+  {
+    // The orientation survey, the step right after registration. Every
+    // Back/Continue is saved on the server, so a refresh or a new sign-in
+    // reopens on the same question.
+    path: "/survey",
+    element: (
+      <RequireRole roles={["STUDENT"]}>
+        <Lazy><OrientationPage /></Lazy>
       </RequireRole>
     ),
   },
