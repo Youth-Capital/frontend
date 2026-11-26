@@ -248,7 +248,7 @@ export default function TaxonomyPage() {
           {/* All three languages at once — TZ §12 wants the taxonomy translated. */}
           <Input
             id="name-uz"
-            label="O'zbekcha"
+            label="Özbekça"
             required
             value={form.name_uz}
             onChange={(event) => setForm({ ...form, name_uz: event.target.value })}

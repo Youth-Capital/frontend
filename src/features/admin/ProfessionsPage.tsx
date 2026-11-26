@@ -314,7 +314,7 @@ export default function ProfessionsPage() {
           </Select>
           <Input
             id="prof-name-uz"
-            label="O'zbekcha"
+            label="Özbekça"
             required
             value={form.name_uz}
             onChange={(event) => setForm({ ...form, name_uz: event.target.value })}

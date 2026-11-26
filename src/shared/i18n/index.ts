@@ -7,7 +7,7 @@ import ru from "@/locales/ru/common.json";
 import uz from "@/locales/uz/common.json";
 
 export const SUPPORTED_LANGUAGES = [
-  { code: "uz", label: "O'zbekcha", short: "UZ" },
+  { code: "uz", label: "Özbekça", short: "UZ" },
   { code: "ru", label: "Русский", short: "RU" },
   { code: "en", label: "English", short: "EN" },
 ] as const;
