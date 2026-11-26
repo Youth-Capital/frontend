@@ -44,26 +44,27 @@ export function StagePath() {
         }}
       />
 
-      <ol className="relative flex items-start justify-between gap-1">
-        {/* The lit line joining them, held back from the outer two so it does
-            not run off into nothing. */}
-        <span
-          aria-hidden
-          className="absolute top-6 h-px"
-          style={{
-            left: `${50 / STAGES.length}%`,
-            right: `${50 / STAGES.length}%`,
-            background:
-              "linear-gradient(90deg, transparent, var(--band-muted) 10%, var(--band-ink) 50%, var(--band-muted) 90%, transparent)",
-            boxShadow: "0 0 14px color-mix(in oklab, var(--band-muted) 70%, transparent)",
-          }}
-        />
-
-        {STAGES.map((stage) => (
+      {/*
+        The row owns both numbers the stretches between the nodes are drawn
+        from: the gap between columns, and how far short of a node's centre a
+        stretch has to stop. Declared here and read back there, so changing the
+        spacing cannot leave the line reaching into an icon.
+      */}
+      <ol
+        className="relative flex items-start justify-between"
+        style={{
+          gap: "var(--rail-gap)",
+          ["--rail-gap" as string]: "0.25rem",
+          ["--rail-clear" as string]: "1.9rem",
+        }}
+      >
+        {STAGES.map((stage, index) => (
           <li
             key={stage.key}
-            className="group flex min-w-0 flex-1 cursor-default flex-col items-center gap-2.5 text-center"
+            className="group relative flex min-w-0 flex-1 cursor-default flex-col items-center gap-2.5 text-center"
           >
+            {index > 0 && <Rail strength={RAIL_STRENGTH[index - 1]} />}
+
             <span
               className="flex h-12 w-12 items-center justify-center rounded-full transition-[transform,box-shadow] duration-300 group-hover:scale-110"
               style={{
@@ -85,6 +86,62 @@ export function StagePath() {
         ))}
       </ol>
     </div>
+  );
+}
+
+/**
+ * How bright each of the four stretches is, left to right.
+ *
+ * The one rule this replaces was a gradient: lavender where it began, white
+ * through the middle, lavender again at the end. That shape is worth keeping —
+ * it is what made the row read as one lit path rather than four dashes — so
+ * each stretch carries the brightness the gradient had at its own position.
+ */
+const RAIL_STRENGTH = [10, 60, 60, 10];
+
+/**
+ * The lit stretch between a node and the one before it.
+ *
+ * There was a single rule across the whole row, and it ran visibly through
+ * all five icons. That is not a z-index slip to patch: an absolutely
+ * positioned element paints after its parent's in-flow content whatever the
+ * source order says, so the discs were never going to cover it — and making
+ * them cover it would only have hidden the crossing behind five opaque
+ * circles, leaving the line butted hard against each one.
+ *
+ * Four separate stretches have nothing to cross. Each stops `--rail-clear`
+ * short of a node's centre — 6px outside a disc, 4px outside a hovered one —
+ * and fades out before it gets there, so the line approaches the icon as
+ * light rather than as a joint.
+ *
+ * The geometry is read off the row: the columns are `flex-1` from a zero
+ * basis, so each is exactly as wide as the next, and the previous node's
+ * centre is half a column plus one gap to the left of this one's edge.
+ */
+function Rail({ strength }: { strength: number }) {
+  const ink = `color-mix(in oklab, var(--band-ink) ${strength}%, var(--band-muted))`;
+  return (
+    <span
+      aria-hidden
+      /* 16px tall around a 1px line: the room the glow needs. Centred on the
+         disc's centre, which is 24px down from the top of the row. */
+      className="pointer-events-none absolute top-4 h-4"
+      style={{
+        left: "calc(-50% - var(--rail-gap) + var(--rail-clear))",
+        right: "calc(50% + var(--rail-clear))",
+        backgroundImage: [
+          `linear-gradient(90deg, transparent 0%, ${ink} 26%, ${ink} 74%, transparent 100%)`,
+          // The halo, as a background rather than a box-shadow: a shadow is
+          // cast by the box and would end squarely at both tips, while this
+          // one follows the line's own fade out. Its vertical radius is half
+          // the element, so it reaches nothing exactly at the edge.
+          `radial-gradient(58% 50% at 50% 50%, color-mix(in oklab, ${ink} 34%, transparent) 0%, transparent 70%)`,
+        ].join(", "),
+        backgroundSize: "100% 1px, 100% 100%",
+        backgroundPosition: "center center, center center",
+        backgroundRepeat: "no-repeat",
+      }}
+    />
   );
 }
 
