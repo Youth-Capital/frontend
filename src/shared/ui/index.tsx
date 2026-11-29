@@ -731,7 +731,8 @@ export function ProgressBar({
   const clamped = Math.max(0, Math.min(100, Math.round(value)));
   const fill: Record<BadgeTone, string> = {
     neutral: "bg-ink-400",
-    brand: "bg-brand-fill",
+    // Deep violet into cool indigo in the light theme; the pastel in the dark.
+    brand: "bg-linear-to-r from-progress-from to-progress-to",
     success: "bg-success",
     warning: "bg-warning",
     danger: "bg-danger",

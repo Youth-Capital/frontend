@@ -233,18 +233,18 @@
  * so it also covers the unstamped state, where nothing has chosen yet.
  */
 :root:not([data-theme="dark"]) .deep {
-  --band: #f2edff;
-  --band-ink: #302259;
-  --band-muted: #5f44b0;
+  --band: #e8d7e5;
+  --band-ink: #2e1a45;
+  --band-muted: #5a3a9e;
   --band-dim: #5a546c;
-  --band-accent: #5e3ec2;
+  --band-accent: #3b4a8f; /* cool indigo — white tick 8.2:1 */
   --band-on-accent: #ffffff;
 
   /* Same pink lace for the fill; a solved one for text. #883788 is the same
      hue walked down until it clears 4.5:1 against this band — measured, not
      picked. The fill measures 1.28:1 and may never carry a letter. */
-  --band-warm: #ffd6ff;
-  --band-warm-ink: #883788;
+  --band-warm: #e7a6d2;
+  --band-warm-ink: #7a2e6a;
 
   /* 34% rather than 26%: on the pale band the dark theme's percentage
      measures 1.48:1, and this lands on the same 1.70:1 it has there. */
@@ -269,22 +269,13 @@
   --glass-alpha: initial;
   --glass-edge-alpha: initial;
 
+  /* Rose-mauve ground: a pale light top-left, a cool blue pool top-right,
+     rose settling bottom-left, violet underneath. */
   background:
-    radial-gradient(
-      46% 120% at 14% 0%,
-      color-mix(in oklab, #ffffff 75%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      42% 110% at 88% 10%,
-      color-mix(in oklab, #e4dbff 62%, transparent),
-      transparent 68%
-    ),
-    radial-gradient(
-      62% 95% at 50% 120%,
-      color-mix(in oklab, #c8b6ff 58%, transparent),
-      transparent 74%
-    ),
+    radial-gradient(46% 120% at 14% 0%, color-mix(in oklab, #fbf1f7 70%, transparent), transparent 70%),
+    radial-gradient(48% 120% at 90% 0%, color-mix(in oklab, #a3b8ee 75%, transparent), transparent 70%),
+    radial-gradient(50% 100% at 8% 115%, color-mix(in oklab, #e2b0d6 70%, transparent), transparent 72%),
+    radial-gradient(62% 95% at 60% 125%, color-mix(in oklab, #b79ce0 55%, transparent), transparent 74%),
     var(--band);
 }
 

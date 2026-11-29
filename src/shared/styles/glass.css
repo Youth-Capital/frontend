@@ -40,15 +40,15 @@
 
 :root {
   /* The aurora's five stops, in the order the body paints them. */
-  --aurora-1: #FFD6FF; /* pink lace       — top left */
-  --aurora-2: #E7C6FF; /* mauve           — bottom right */
-  --aurora-3: #C8B6FF; /* periwinkle      — bottom left */
-  --aurora-4: #B8C0FF; /* blue-purple     — centre */
-  --aurora-5: #BBD0FF; /* light blue      — top right */
+  --aurora-1: #F2B0D8; /* rose            — top left */
+  --aurora-2: #D6A8EE; /* mauve           — bottom right */
+  --aurora-3: #A9B4F2; /* cool lavender   — bottom left */
+  --aurora-4: #A6B6F0; /* cool blue       — centre */
+  --aurora-5: #9CB8F2; /* cool blue       — top right */
 
   /* How much of each hue reaches the page. The ground the tokens were solved
      against assumes these; see the header. */
-  --aurora-strength: 85%;
+  --aurora-strength: 96%;
   --aurora-mid: 42%;
 
   /*
@@ -87,7 +87,7 @@
   --wash-4: color-mix(in oklab, var(--aurora-4) calc(100% - var(--wash-depth)), var(--color-brand-400));
   --wash-5: color-mix(in oklab, var(--aurora-5) calc(100% - var(--wash-depth)), var(--color-brand-400));
 
-  --orb-depth: 54%;
+  --orb-depth: 62%;
   --orb-alpha: 92%;
   --orb-1: color-mix(in oklab, var(--aurora-1) calc(100% - var(--orb-depth)), var(--color-brand-400));
   --orb-2: color-mix(in oklab, var(--aurora-3) calc(100% - var(--orb-depth)), var(--color-brand-400));

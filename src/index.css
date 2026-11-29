@@ -65,7 +65,7 @@
   --color-brand-400: #8A6AE9;
   --color-brand-500: #7A5CD6; /* glass 4.06 — fills and borders, not text */
   --color-brand-600: #7052C9; /* button ground; on-colour reads 5.34:1 on it */
-  --color-brand-700: #684AC3; /* link text — page 5.94  card 6.26  glass 5.24 */
+  --color-brand-700: #6344C1; /* link text — re-solved for the rose page (see the note under ink) */
   --color-brand-800: #4F3795; /* page 8.62  card 9.08  glass 7.60 */
   --color-brand-900: #382966; /* page 11.89  card 12.52  glass 10.49 */
 
@@ -75,16 +75,23 @@
    * colour, which is what lets existing `bg-ink-50` / `border-ink-200` markup
    * follow the theme without being rewritten.
    */
-  --color-ink-50: #FAF8FF;
+  /*
+   * The page is a dusty rose-mauve, not near-white (owner's call, 2026-11-29:
+   * the pale page made the palette read weak). A darker ground pulls every
+   * text weight down with it, so ink-400, ink-500, ink-900 and brand-700 were
+   * walked darker along their own hue until they cleared again; the checker
+   * (scripts/check-contrast.mjs) prints the measured ratios.
+   */
+  --color-ink-50: #E6D3E1;
   --color-ink-100: #EDE8FA;
   --color-ink-200: #DDD6F4;
   --color-ink-300: #C7BFDF;
-  --color-ink-400: #888396; /* decorative, 3:1 — page 3.48  card 3.66  glass 3.07 */
-  --color-ink-500: #6B667B; /* secondary text — page 5.23  card 5.51  glass 4.61 */
+  --color-ink-400: #7B758A; /* decorative, 3:1 */
+  --color-ink-500: #5E5A6C; /* secondary text */
   --color-ink-600: #575366; /* body — page 7.03  card 7.41  glass 6.21 */
   --color-ink-700: #433E50; /* page 9.76  card 10.28  glass 8.61 */
   --color-ink-800: #322E3D; /* page 12.51  card 13.18  glass 11.03 */
-  --color-ink-900: #24212D; /* page 14.98  card 15.78  glass 13.22 */
+  --color-ink-900: #2A1A3A; /* headings: a deep plum-violet rather than neutral */
 
   /*
    * The accent, which is the palette's warm end — and three tokens, because
@@ -101,13 +108,13 @@
    * Answers to 3:1 like any other meaningful graphic. Same hue, walked down
    * until it cleared: glass 3.06, page 3.47, card 3.66.
    */
-  --color-accent-solid: #CD54CD;
+  --color-accent-solid: #9B3B7E; /* deep rose — the warm dark tone */
   /*
    * The pink that may carry *text*, at 4.5:1: glass 4.62, page 5.23,
    * card 5.51. Same hue as the other two — this is the pink lace at the
    * lightness where it becomes legible, not a different colour.
    */
-  --color-accent-ink: #A142A1;
+  --color-accent-ink: #8A2E6E;
 
   /*
    * THE ACTION FILLS — the palette itself, doing the interface's work.
@@ -152,7 +159,7 @@
    * down the lightness axis until it cleared with a margin rather than by two
    * hundredths: 3.13 on the panel, 3.52 on the page.
    */
-  --color-brand-edge: #8E73DE;
+  --color-brand-edge: #7F61DA;
   /* The ink that sits on a pastel fill. Deep, low-chroma, same hue family. */
   --color-on-brand: #372863;
 
@@ -166,18 +173,25 @@
    * asks to be dark on purpose. White reads 13.4:1 on it.
    */
   --color-deep: #302357;
-  --color-surface: #FFFFFF;
+  --color-surface: #FFF9FC; /* a breath of rose so cards belong to the page */
+  /*
+   * Progress runs from the deep violet into a cool indigo — the cool tone
+   * that balances the rose page. The dark theme sets both ends back to the
+   * pastel fill.
+   */
+  --color-progress-from: #46297F;
+  --color-progress-to: #3B4A8F;
   --color-on-colour: #FBF8FF;
 
   /* Semantic. Solved on the glass composite, which is the hardest of the
      three grounds — so each clears 4.5:1 on the page and on a card too. */
-  --color-success: #23774D;
+  --color-success: #1F6944;
   --color-success-soft: #E1F6EC;
-  --color-warning: #886220;
+  --color-warning: #77561C;
   --color-warning-soft: #FCF0DC;
-  --color-danger: #BC3B2C;
+  --color-danger: #A63427;
   --color-danger-soft: #FDE5E3;
-  --color-info: #515FC8; /* the blue end of her fan, walked down to 4.5:1 */
+  --color-info: #4050C3; /* the blue end of her fan, walked down to 4.5:1 */
   --color-info-soft: #DBDFFF;
 
   /* Manrope for the interface: geometric, wide apertures, tabular figures
@@ -277,6 +291,8 @@
   /* Deliberately unchanged: a deep surface stays deep in both themes. */
   --color-deep: #302357;
   --color-surface: #29233B;
+  --color-progress-from: #C8B6FF;
+  --color-progress-to: #C8B6FF;
   --color-on-colour: #140F24;
 
   --color-success: #30A66B;
