@@ -167,9 +167,6 @@
     border-color: var(--band-warm);
     background: var(--band);
     color: var(--band-warm-ink);
-    box-shadow:
-      0 0 0 4px color-mix(in oklab, var(--band-warm) 22%, transparent),
-      0 0 22px color-mix(in oklab, var(--band-warm) 50%, transparent);
   }
 
   /*

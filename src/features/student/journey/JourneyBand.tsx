@@ -85,17 +85,6 @@ export function JourneyBand({ data }: { data: StudentDashboard }) {
             </>
           )}
         </p>
-        {data.youth_id && (
-          <span
-            className="mt-1 rounded-full px-2.5 py-0.5 font-mono text-[11px]"
-            style={{
-              color: "var(--band-muted)",
-              background: "color-mix(in oklab, var(--band-dim) 28%, transparent)",
-            }}
-          >
-            {data.youth_id}
-          </span>
-        )}
         </div>
 
         <Journey reached={reached} currentIndex={currentIndex} />
@@ -170,8 +159,28 @@ function Journey({
    * 1024px iPad measured 355px — narrower than the same row on a 390px phone,
    * and the width at which "Подтверждено" last collided with "Готов к работе".
    */
+  /*
+   * The box scrolls sideways, and must not do anything else.
+   *
+   * `overflow-x: auto` alone does not mean what it reads as: CSS promotes the
+   * other axis from `visible` to `auto` along with it, so this was a box that
+   * scrolled both ways. It showed in two places at once. A scrollbar stood up
+   * the right-hand edge — the band is not vertically scrollable by any
+   * intent, it was overflowing by the height the horizontal scrollbar had
+   * just taken from it. And the current node's halo was sliced flat along its
+   * top: the clip runs along the node's own top edge, where there was not a
+   * pixel to spare, so the glow survived to the left, right and below and was
+   * cut dead above.
+   *
+   * `overflow-y: clip` settles the first — an axis that cannot scroll cannot
+   * grow a scrollbar. The padding settles the second: 1.5rem of room above
+   * and below the row, which is more than the 22px the glow reaches, cancelled
+   * by the matching negative margin so the band is laid out exactly as before.
+   * It is the same bargain the horizontal `-mx-5 px-5` already makes, and for
+   * the same reason: the clip box has to be bigger than the thing it holds.
+   */
   return (
-    <div className="-mx-5 overflow-x-auto overscroll-x-contain px-5 sm:mx-0 sm:px-0">
+    <div className="-mx-5 -my-6 overflow-x-auto overflow-y-clip overscroll-x-contain px-5 py-6 sm:mx-0 sm:px-0">
       <div className="relative w-full min-w-[27rem]">
       {/* The track: walked, then not walked. The second half is dotted rather
           than merely dimmer — the difference between the two is not one of
