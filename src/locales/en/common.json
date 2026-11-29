@@ -754,8 +754,8 @@
   "plan": {
     "title": "My development plan",
     "subtitle": "Concrete steps toward your goal, not a reading list",
-    "generate": "Generate a 90-day plan",
-    "regenerate": "Generate a new plan",
+    "generate": "Generate a plan for {{days}}",
+    "regenerate": "Generate a new plan for {{days}}",
     "generating": "Building your plan…",
     "noPlan": "You do not have an active plan yet",
     "noPlanHint": "The plan is built from the gap between where you are and what your target profession needs.",

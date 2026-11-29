@@ -754,8 +754,8 @@
   "plan": {
     "title": "Rivojlaniş rejam",
     "subtitle": "Maqsad sari aniq qadamlar, adabiyot röyxati emas",
-    "generate": "90 kunlik reja tuziş",
-    "regenerate": "Yangi reja tuziş",
+    "generate": "{{days}}lik reja tuziş",
+    "regenerate": "{{days}}lik yangi reja tuziş",
     "generating": "Rejangiz tuzilmoqda…",
     "noPlan": "Faol reja hali yöq",
     "noPlanHint": "Reja hozirgi holatingiz bilan maqsadli kasb talablari orasidagi farqdan tuziladi.",

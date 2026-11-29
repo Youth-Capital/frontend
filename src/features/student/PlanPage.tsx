@@ -54,6 +54,10 @@ export default function PlanPage() {
   //: cannot disagree about what pressing "generate" is going to do.
   const [periodDays, setPeriodDays] = useState(PERIOD_DEFAULT);
 
+  //: The label carries the length that is selected. It said ninety days
+  //: whatever the control said, and ninety is no longer even a preset.
+  const periodLabel = t("common.days", { count: periodDays });
+
   const generate = useMutation({
     mutationFn: async () => {
       const { data } = await api.post<DevelopmentPlan>("/plan/plans/generate/", {
@@ -101,7 +105,7 @@ export default function PlanPage() {
               loading={generate.isPending}
               disabled={!isValidPeriod(periodDays)}
             >
-              {data ? t("plan.regenerate") : t("plan.generate")}
+              {t(data ? "plan.regenerate" : "plan.generate", { days: periodLabel })}
             </Button>
           </div>
         }
@@ -123,7 +127,7 @@ export default function PlanPage() {
               loading={generate.isPending}
               disabled={!isValidPeriod(periodDays)}
             >
-              {t("plan.generate")}
+              {t("plan.generate", { days: periodLabel })}
             </Button>
           }
         />
