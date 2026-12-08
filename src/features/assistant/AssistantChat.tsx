@@ -11,9 +11,9 @@ import { Button, CardSkeleton, Textarea } from "@/shared/ui";
 import type { ChatMessage, ChatResponse, ChatState } from "@/shared/types/api";
 import { LogoMark } from "@/shared/ui/Logo";
 
-/** Questions worth offering: each maps to something the assistant can actually read. */
+/** Questions worth offering first: what learners most often come to ask. */
 const STARTERS: Record<string, string[]> = {
-  STUDENT: ["MATCH_EXPLAIN", "MATCH_METHOD", "GAP", "SKILL_EXPLAIN", "NEXT_STEP"],
+  STUDENT: ["GAP", "NEXT_STEP", "CHOOSE", "CV", "INTERVIEW"],
   EMPLOYER: ["CANDIDATE_EXPLAIN", "MATCH_METHOD", "VACANCY_STATS"],
 };
 
@@ -25,9 +25,8 @@ const STARTERS: Record<string, string[]> = {
  * list of them is only shown when there is room for it — in the narrow panel
  * it would crowd out the thing you opened the panel to read.
  *
- * Every reply is rendered from an answer code plus the facts the server read,
- * never from free text a model produced. That is why each answer can show its
- * receipts: the numbers underneath are the same rows the screens display.
+ * A reply is either the model's own words or, without a model, a sentence
+ * chosen by the answer code and filled from the facts the server read.
  */
 export function AssistantChat({
   compact = false,
@@ -45,6 +44,7 @@ export function AssistantChat({
   const [error, setError] = useState("");
   const [threadId, setThreadId] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const questionRef = useRef<HTMLDivElement>(null);
 
   const chat = useQuery({
     queryKey: ["chat", threadId],
@@ -92,14 +92,27 @@ export function AssistantChat({
     },
     onSuccess: (data) => {
       setError("");
+      // Put the answer on screen straight away. Adopting a new thread's id
+      // changes the query key, and without this the conversation blinked out
+      // to a skeleton just as the answer arrived.
+      const current = queryClient.getQueryData<ChatState>(["chat", threadId]);
+      if (current) {
+        queryClient.setQueryData<ChatState>(["chat", data.thread], {
+          ...current,
+          thread: data.thread,
+          messages: [...current.messages, data.message],
+        });
+      }
       // A first message creates the thread server-side; adopt its id so the
       // next question continues the same conversation.
       if (!threadId) setThreadId(data.thread);
       void queryClient.invalidateQueries({ queryKey: ["chat"] });
       void queryClient.invalidateQueries({ queryKey: ["billing"] });
     },
-    onError: (caught) => {
+    onError: (caught, text) => {
       setError(describeError(caught));
+      // Give the question back: nobody should have to type it twice.
+      setDraft((current) => current || text);
       void queryClient.invalidateQueries({ queryKey: ["chat"] });
     },
   });
@@ -126,16 +139,25 @@ export function AssistantChat({
   });
 
   const messages = chat.data?.messages ?? [];
+  const lastIsAnswer = messages.at(-1)?.author === "ASSISTANT";
+  const lastQuestion = messages.map((message) => message.author).lastIndexOf("USER");
   const threads = chat.data?.threads ?? [];
   const activeThread = threadId ?? chat.data?.thread ?? null;
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages.length]);
+    // An answer is read from its first line. Scrolling to the end of it left
+    // the reader at the last sentence of a long explanation.
+    if (!send.isPending && lastIsAnswer && questionRef.current) {
+      questionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  }, [messages.length, send.isPending, lastIsAnswer]);
 
   const ask = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || send.isPending) return;
+    setError("");
     send.mutate(trimmed);
     setDraft("");
   };
@@ -160,9 +182,29 @@ export function AssistantChat({
           </div>
         )}
 
-        {messages.map((message) => (
-          <Turn key={message.id} message={message} onAsk={ask} />
+        {messages.map((message, index) => (
+          <div
+            key={message.id}
+            ref={index === lastQuestion ? questionRef : undefined}
+            // On the full page the top bar floats over what scrolls under it.
+            className={compact ? undefined : "scroll-mt-28"}
+          >
+            <Turn message={message} onAsk={ask} />
+          </div>
         ))}
+
+        {/* An answer can take ten seconds or more. Without a sign of life the
+            panel looks broken and people send the question again. */}
+        <div role="status">
+          {send.isPending && (
+            <div className="flex items-center gap-3">
+              <AssistantMark />
+              <p className="glass animate-pulse rounded-(--radius-card) rounded-tl-sm px-4 py-3 text-sm text-ink-600 motion-reduce:animate-none">
+                {t("chat.thinking")}
+              </p>
+            </div>
+          )}
+        </div>
 
         <div ref={endRef} />
       </div>
@@ -338,18 +380,10 @@ function Turn({
 
   return (
     <div className="flex gap-3">
-      <span
-        aria-hidden
-        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700"
-      >
-        <LogoMark size={18} />
-      </span>
+      <AssistantMark />
 
       <div className="glass max-w-[85%] rounded-(--radius-card) rounded-tl-sm px-4 py-3">
-        {/* A configured model phrases the same facts; without one the
-            template sentence is used. Either way the receipts below are the
-            rows the answer was built from. */}
-        <p className="whitespace-pre-wrap text-ink-800">
+        <p className="whitespace-pre-wrap break-words text-ink-800">
           {message.text ||
             t(`chat.answer.${message.code}`, {
               defaultValue: t("chat.answer.unknown"),
@@ -357,7 +391,7 @@ function Turn({
             })}
         </p>
 
-        <AnswerReceipts message={message} />
+        <Receipts message={message} />
 
         {message.suggestions.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -375,6 +409,42 @@ function Turn({
         )}
       </div>
     </div>
+  );
+}
+
+function AssistantMark() {
+  return (
+    <span
+      aria-hidden
+      className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700"
+    >
+      <LogoMark size={18} />
+    </span>
+  );
+}
+
+/**
+ * The learner's data behind an answer, as far as it belongs under it.
+ *
+ * A template sentence says "below are…" and needs its rows. The model's answer
+ * stands on its own, and the rows are only the rules' guess at the subject, so
+ * they are there on request. A question nobody could place has no rows at all:
+ * a table of somebody's scores is not a reply to it.
+ */
+function Receipts({ message }: { message: ChatMessage }) {
+  const { t } = useTranslation();
+
+  if (message.intent === "BRIEFING") return null;
+  if (!message.text) return <AnswerReceipts message={message} />;
+  if (Object.keys(message.grounding ?? {}).length === 0) return null;
+
+  return (
+    <details className="mt-3 text-sm">
+      <summary className="w-fit cursor-pointer text-ink-600 hover:text-brand-700">
+        {t("chat.showData")}
+      </summary>
+      <AnswerReceipts message={message} />
+    </details>
   );
 }
 
