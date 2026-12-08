@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { StreakCard } from "./StreakCard";
 import { api } from "@/shared/api/client";
+import { useApiError } from "@/shared/hooks/useApiError";
 import { CapitalBloom, CapitalUnlockList } from "@/shared/ui/CapitalBloom";
 import { PERIOD_DEFAULT } from "./PlanPeriod";
 import { resolveTaskTitle } from "@/shared/lib/format";
@@ -46,6 +47,7 @@ export default function DashboardPage() {
     },
   });
 
+  const describeError = useApiError();
   const generatePlan = useMutation({
     mutationFn: async () => {
       //: The same default the plan page offers. 90 was hardcoded here and is
@@ -143,6 +145,9 @@ export default function DashboardPage() {
           {data.today_tasks.length === 0 ? (
             <EmptyState
               title={t("dashboard.todayTasksEmpty")}
+              description={
+                generatePlan.isError ? describeError(generatePlan.error) : undefined
+              }
               action={
                 <Button
                   onClick={() => generatePlan.mutate()}

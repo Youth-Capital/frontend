@@ -319,7 +319,11 @@ function ProfessionCard({ profile }: { profile: StudentProfile }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const describeError = useApiError();
-  const [value, setValue] = useState(profile.target_profession ?? "");
+  //: A profession written in on the career page is shown here as its own
+  //: entry. It is only ever the starting value, so it is never sent.
+  const current =
+    profile.target_profession ?? (profile.custom_profession ? "custom" : "");
+  const [value, setValue] = useState(current);
 
   const professions = useQuery({
     queryKey: ["professions"],
@@ -343,7 +347,7 @@ function ProfessionCard({ profile }: { profile: StudentProfile }) {
     },
   });
 
-  const unchanged = value === (profile.target_profession ?? "");
+  const unchanged = value === current;
 
   return (
     <Card>
@@ -357,6 +361,9 @@ function ProfessionCard({ profile }: { profile: StudentProfile }) {
           onChange={(event) => setValue(event.target.value)}
         >
           <option value="">{t("common.notSpecified")}</option>
+          {profile.custom_profession && (
+            <option value="custom">{profile.custom_profession}</option>
+          )}
           {professions.data?.map((profession) => (
             <option key={profession.id} value={profession.id}>
               {profession.name}

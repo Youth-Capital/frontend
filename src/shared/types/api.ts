@@ -53,6 +53,8 @@ export interface StudentProfileStub {
   /** A new account that has not finished the orientation survey yet. */
   orientation_pending: boolean;
   target_profession_id: string | null;
+  /** Written in by the learner when the catalogue has no such profession. */
+  custom_profession: string;
 }
 
 /**
@@ -83,6 +85,7 @@ export interface StudentProfile {
   study_year: number | null;
   target_profession: string | null;
   target_profession_detail: { id: string; name: string } | null;
+  custom_profession: string;
   employment_status: string;
   open_to_work: boolean;
   languages: unknown[];
@@ -979,7 +982,8 @@ export interface StudentDashboard {
   intake_started: boolean;
   streak: StreakState;
   company: CompanyState;
-  target_profession: { id: string; name: string } | null;
+  /** No id when the learner wrote the profession in themselves. */
+  target_profession: { id: string | null; name: string } | null;
   career_progress: number;
   stats: {
     profile_completion: number;

@@ -1,9 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import "@/shared/styles/deep.css";
 import { useTranslation } from "react-i18next";
 import { api } from "@/shared/api/client";
 import { useAuth } from "@/shared/auth/AuthContext";
+import { useApiError } from "@/shared/hooks/useApiError";
 import { scoreTone } from "@/shared/lib/format";
 import {
   Button,
@@ -13,6 +16,7 @@ import {
   DataList,
   DataRow,
   EmptyState,
+  Input,
   ProgressBar,
   SectionLabel,
   Select,
@@ -58,13 +62,34 @@ interface ProfessionMatch {
   missing_skills: SkillGapEntry[];
 }
 
+/** A profession the learner wrote in: no requirements, so no skill columns. */
+type CustomPathResponse = Pick<
+  CareerPathResponse,
+  "profession" | "recommended_courses" | "related_vacancies"
+>;
+
+/** The select's value for "not in the list"; never sent to the server. */
+const WRITE_IN = "write-in";
+
 export default function CareerPage() {
   const { t } = useTranslation();
+  const describeError = useApiError();
   const { user, refreshUser } = useAuth();
   const queryClient = useQueryClient();
 
-  const profile = user?.profile as { target_profession_id?: string | null } | null;
+  const profile = user?.profile as {
+    target_profession_id?: string | null;
+    custom_profession?: string;
+  } | null;
   const targetId = profile?.target_profession_id ?? null;
+  const custom = targetId ? "" : (profile?.custom_profession ?? "");
+
+  //: The field is open because they asked for it; a saved profession of their
+  //: own keeps it open without this.
+  const [writing, setWriting] = useState(false);
+  const [draft, setDraft] = useState(custom);
+  const [notAName, setNotAName] = useState(false);
+  const showField = writing || Boolean(custom);
 
   const professions = useQuery({
     queryKey: ["professions"],
@@ -87,6 +112,15 @@ export default function CareerPage() {
     enabled: Boolean(targetId),
   });
 
+  const customPath = useQuery({
+    queryKey: ["career-path", "custom", custom],
+    queryFn: async () => {
+      const { data } = await api.get<CustomPathResponse>("/me/career-path/");
+      return data;
+    },
+    enabled: Boolean(custom),
+  });
+
   const matches = useQuery({
     queryKey: ["profession-matches"],
     queryFn: async () => {
@@ -96,16 +130,31 @@ export default function CareerPage() {
   });
 
   const setTarget = useMutation({
-    mutationFn: async (professionId: string) => {
-      await api.patch("/me/profile/", { target_profession: professionId || null });
+    mutationFn: async (
+      target: { target_profession: string | null } | { custom_profession: string },
+    ) => {
+      const { data } = await api.patch<{ custom_profession: string }>(
+        "/me/profile/",
+        target,
+      );
+      return data;
     },
-    onSuccess: async () => {
+    onSuccess: async (saved) => {
       await refreshUser();
+      // A name the catalogue already has comes back as that entry, with
+      // nothing of its own left to edit.
+      setWriting(false);
+      setDraft(saved.custom_profession);
+      void queryClient.invalidateQueries({ queryKey: ["me", "profile"] });
       void queryClient.invalidateQueries({ queryKey: ["career-path"] });
       void queryClient.invalidateQueries({ queryKey: ["profession-matches"] });
       void queryClient.invalidateQueries({ queryKey: ["student", "dashboard"] });
     },
   });
+
+  const name = draft.trim();
+  const catalogueEmpty =
+    !professions.isLoading && (professions.data?.length ?? 0) === 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -125,7 +174,7 @@ export default function CareerPage() {
           no way to tell whether they had misread it or the product was broken.
           Saying which it is costs one line and ends the guessing.
         */}
-        {!professions.isLoading && (professions.data?.length ?? 0) === 0 ? (
+        {catalogueEmpty ? (
           <div className="flex flex-col gap-1">
             <p className="text-sm font-medium text-ink-800">
               {t("career.catalogueEmpty")}
@@ -136,8 +185,16 @@ export default function CareerPage() {
           <Select
             id="target-profession"
             label={t("career.selectProfession")}
-            value={targetId ?? ""}
-            onChange={(event) => setTarget.mutate(event.target.value)}
+            value={showField ? WRITE_IN : (targetId ?? "")}
+            onChange={(event) => {
+              const { value } = event.target;
+              if (value === WRITE_IN) {
+                setWriting(true);
+                return;
+              }
+              setWriting(false);
+              setTarget.mutate({ target_profession: value || null });
+            }}
             disabled={setTarget.isPending || professions.isLoading}
           >
             <option value="">{t("common.notSpecified")}</option>
@@ -146,11 +203,80 @@ export default function CareerPage() {
                 {profession.name}
               </option>
             ))}
+            {/* Last, so arrowing through a closed list reaches every
+                profession before it opens the field. */}
+            <option value={WRITE_IN}>{custom || t("career.writeIn")}</option>
           </Select>
+        )}
+
+        {showField || catalogueEmpty ? (
+          <form
+            className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!name || name === custom) return;
+              // The server's own rule: at least two letters.
+              const readable = (name.match(/\p{L}/gu) ?? []).length >= 2;
+              setNotAName(!readable);
+              if (readable) setTarget.mutate({ custom_profession: name });
+            }}
+          >
+            <div className="min-w-0 flex-1">
+              <Input
+                id="custom-profession"
+                label={t("career.customLabel")}
+                placeholder={t("career.customPlaceholder")}
+                value={draft}
+                onChange={(event) => {
+                  setDraft(event.target.value);
+                  setNotAName(false);
+                }}
+                error={notAName ? t("career.customInvalid") : undefined}
+                maxLength={120}
+                autoComplete="organization-title"
+                autoFocus={writing}
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button
+                type="submit"
+                loading={setTarget.isPending}
+                disabled={!name || name === custom}
+              >
+                {t("common.save")}
+              </Button>
+              {writing && !custom && (
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setWriting(false);
+                    setDraft("");
+                    setNotAName(false);
+                  }}
+                >
+                  {t("common.cancel")}
+                </Button>
+              )}
+            </div>
+          </form>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setWriting(true)}
+            className="mt-1 min-h-11 text-left text-sm font-semibold text-brand-700 underline-offset-4 hover:underline"
+          >
+            {t("career.notInList")}
+          </button>
+        )}
+
+        {setTarget.isError && (
+          <p role="alert" className="mt-3 text-sm text-danger">
+            {describeError(setTarget.error)}
+          </p>
         )}
       </Card>
 
-      {!targetId && (professions.data?.length ?? 0) > 0 && (
+      {!targetId && !showField && (professions.data?.length ?? 0) > 0 && (
         <EmptyState
           title={t("career.selectProfession")}
           description={t("onboarding.targetProfessionHint")}
@@ -159,7 +285,34 @@ export default function CareerPage() {
 
       {targetId && careerPath.isLoading && <CardSkeleton rows={6} />}
 
-      {careerPath.data && (
+      {custom && customPath.isLoading && <CardSkeleton rows={4} />}
+
+      {custom && customPath.data && (
+        <>
+          <p className="max-w-[68ch] text-sm text-ink-600">
+            {t("career.customNote", { profession: custom })}
+          </p>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <CoursesCard
+              title={t("career.customCourses")}
+              courses={customPath.data.recommended_courses}
+              emptyTitle={t("career.customNoCourses")}
+              emptyAction={
+                <EmptyLink to="/student/courses">{t("career.allCourses")}</EmptyLink>
+              }
+            />
+            <VacanciesCard
+              vacancies={customPath.data.related_vacancies}
+              emptyTitle={t("career.customNoVacancies")}
+              emptyAction={
+                <EmptyLink to="/student/jobs">{t("career.allVacancies")}</EmptyLink>
+              }
+            />
+          </div>
+        </>
+      )}
+
+      {targetId && careerPath.data && (
         <>
           {/* The pipeline the prompt asks for: have -> missing -> learn -> apply */}
           <div className="grid gap-4 lg:grid-cols-3">
@@ -178,77 +331,14 @@ export default function CareerPage() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card className="self-start">
-              <SectionLabel>{t("career.recommendedCourses")}</SectionLabel>
-              {careerPath.data.recommended_courses.length === 0 ? (
-                <EmptyState title={t("courses.empty")} />
-              ) : (
-                <DataList>
-                  {careerPath.data.recommended_courses.map((course) => (
-                    <DataRow
-                      key={course.id}
-                      title={
-                        course.external_url ? (
-                          <>
-                            {course.title}
-                            <span aria-hidden className="ml-1.5 text-ink-500">
-                              ↗
-                            </span>
-                          </>
-                        ) : (
-                          course.title
-                        )
-                      }
-                      meta={[
-                        t(`courses.level_${course.level}`),
-                        course.external_url ? course.provider_name : null,
-                        course.duration_minutes > 0
-                          ? t("common.minutes", {
-                              count: course.duration_minutes,
-                            })
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                      /* The rating is the one figure worth comparing down a
-                         list of courses; an external one has none of ours. */
-                      value={
-                        course.external_url ? undefined : `★ ${course.rating}`
-                      }
-                      to={
-                        course.external_url
-                          ? undefined
-                          : `/student/courses/${course.id}`
-                      }
-                      href={course.external_url || undefined}
-                    />
-                  ))}
-                </DataList>
-              )}
-            </Card>
-
-            <Card className="self-start">
-              <SectionLabel>{t("career.relatedVacancies")}</SectionLabel>
-              {careerPath.data.related_vacancies.length === 0 ? (
-                <EmptyState title={t("jobs.empty")} />
-              ) : (
-                <DataList>
-                  {careerPath.data.related_vacancies.map((vacancy) => (
-                    <DataRow
-                      key={vacancy.id}
-                      title={vacancy.title}
-                      meta={[
-                        vacancy.company,
-                        t(`jobs.type_${vacancy.employment_type}`),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                      to={`/student/jobs/${vacancy.id}`}
-                    />
-                  ))}
-                </DataList>
-              )}
-            </Card>
+            <CoursesCard
+              courses={careerPath.data.recommended_courses}
+              emptyTitle={t("courses.empty")}
+            />
+            <VacanciesCard
+              vacancies={careerPath.data.related_vacancies}
+              emptyTitle={t("jobs.empty")}
+            />
           </div>
         </>
       )}
@@ -297,7 +387,9 @@ export default function CareerPage() {
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => setTarget.mutate(match.profession)}
+                    onClick={() =>
+                      setTarget.mutate({ target_profession: match.profession })
+                    }
                   >
                     {t("career.changeProfession")}
                   </Button>
@@ -307,6 +399,118 @@ export default function CareerPage() {
         )}
       </Card>
     </div>
+  );
+}
+
+function EmptyLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Link
+      to={to}
+      className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline-offset-4 hover:underline"
+    >
+      {children}
+    </Link>
+  );
+}
+
+interface EmptyProps {
+  emptyTitle: string;
+  emptyAction?: ReactNode;
+}
+
+function CoursesCard({
+  title,
+  courses,
+  emptyTitle,
+  emptyAction,
+}: EmptyProps & {
+  title?: string;
+  courses: CareerPathResponse["recommended_courses"];
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <Card className="self-start">
+      <SectionLabel>{title ?? t("career.recommendedCourses")}</SectionLabel>
+      {courses.length === 0 ? (
+        <EmptyState title={emptyTitle} action={emptyAction} />
+      ) : (
+        <DataList>
+          {courses.map((course) => (
+            <DataRow
+              key={course.id}
+              title={
+                course.external_url ? (
+                  <>
+                    {course.title}
+                    <span aria-hidden className="ml-1.5 text-ink-500">
+                      ↗
+                    </span>
+                  </>
+                ) : (
+                  course.title
+                )
+              }
+              meta={[
+                t(`courses.level_${course.level}`),
+                course.external_url ? course.provider_name : null,
+                course.duration_minutes > 0
+                  ? t("common.minutes", {
+                      count: course.duration_minutes,
+                    })
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              /* The rating is the one figure worth comparing down a
+                 list of courses; an external one has none of ours. */
+              value={
+                course.external_url ? undefined : `★ ${course.rating}`
+              }
+              to={
+                course.external_url
+                  ? undefined
+                  : `/student/courses/${course.id}`
+              }
+              href={course.external_url || undefined}
+            />
+          ))}
+        </DataList>
+      )}
+    </Card>
+  );
+}
+
+function VacanciesCard({
+  vacancies,
+  emptyTitle,
+  emptyAction,
+}: EmptyProps & { vacancies: CareerPathResponse["related_vacancies"] }) {
+  const { t } = useTranslation();
+
+  return (
+    <Card className="self-start">
+      <SectionLabel>{t("career.relatedVacancies")}</SectionLabel>
+      {vacancies.length === 0 ? (
+        <EmptyState title={emptyTitle} action={emptyAction} />
+      ) : (
+        <DataList>
+          {vacancies.map((vacancy) => (
+            <DataRow
+              key={vacancy.id}
+              title={vacancy.title}
+              meta={[
+                vacancy.company,
+                t(`jobs.type_${vacancy.employment_type}`),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              to={`/student/jobs/${vacancy.id}`}
+            />
+          ))}
+        </DataList>
+      )}
+    </Card>
   );
 }
 
