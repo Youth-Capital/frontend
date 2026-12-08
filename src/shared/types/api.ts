@@ -989,6 +989,18 @@ export interface StudentDashboard {
   company: CompanyState;
   /** No id when the learner wrote the profession in themselves. */
   target_profession: { id: string | null; name: string } | null;
+  /** What brought them here; null before the five-question intake. */
+  goal: "language" | "skill" | "job" | "explore" | null;
+  /** The option they picked at the end of it. */
+  path: { kind: "profession" | "course"; id: string; title: string } | null;
+  /** Jobs they could take now. `external_url` is empty for our own vacancies. */
+  openings: {
+    id: string;
+    title: string;
+    company: string;
+    place: string;
+    external_url: string;
+  }[];
   career_progress: number;
   stats: {
     profile_completion: number;
@@ -1198,42 +1210,64 @@ export interface FeatureCheck {
 
 /* ------------------------------------------------------------- ai intake */
 
-export type IntakeQuestionKind = "TEXT" | "SINGLE" | "MULTI" | "SKILLS" | "LANGUAGES" | "SCALE";
-
-export interface IntakeChoice {
-  value: string;
-  /** i18n key for fixed options. */
-  label_key: string;
-  /** Already-resolved label for options that come from the database. */
-  label?: string;
+export interface IntakeField {
+  id: string;
+  kind: "SINGLE" | "MULTI" | "TEXT" | "PROFESSION" | "REGION" | "LANGUAGES";
+  required: boolean;
+  /** 0 when there is no limit. */
+  max_choices: number;
+  shown_if: { field: string; values: string[] } | null;
+  shown_unless: { field: string; values: string[] } | null;
+  /** `label` only where the options come from the database. */
+  choices: { value: string; label?: string }[];
 }
 
 export interface IntakeQuestion {
   id: string;
-  kind: IntakeQuestionKind;
-  label_key: string;
-  hint_key: string;
-  placeholder_key: string;
-  choices: IntakeChoice[];
   required: boolean;
-  max_choices: number;
+  hint: boolean;
+  /** Fields that answer the question instead of each other. */
+  one_of: string[];
+  fields: IntakeField[];
+}
+
+/** One question's answer, by field. Empty when it was skipped. */
+export type IntakeAnswer = Record<string, string | string[] | Record<string, string>>;
+
+export interface IntakeReason {
+  code: string;
+  name?: string;
+  count?: number;
+  tasks?: string[];
+  language?: string;
+  purpose?: string;
+}
+
+export interface IntakeOption {
+  kind: "profession" | "course";
+  id: string;
+  title: string;
+  reasons: IntakeReason[];
 }
 
 export interface IntakeState {
   session_id: string;
   status: "IN_PROGRESS" | "COMPLETED" | "ABANDONED";
-  /** null once every applicable question has been answered. */
-  question: IntakeQuestion | null;
+  /** The next question to ask; null once there is none. */
+  question: string | null;
+  /** Two questions until the goal is known, then all five. */
+  path: IntakeQuestion[];
   answered: number;
   total: number;
-  answers: Record<string, unknown>;
-  applied: Record<string, unknown>;
+  answers: Record<string, IntakeAnswer>;
+  goal: string;
+  result: IntakeOption[] | null;
 }
 
-export interface SkillOption {
-  id: string;
-  name: string;
-  slug: string;
+/** What the jobs page still has to ask. */
+export interface JobQuestions {
+  questions: IntakeQuestion[];
+  answers: Record<string, IntakeAnswer>;
 }
 
 /* --------------------------------------------------------------- ai chat */
@@ -1317,6 +1351,11 @@ export interface ExternalVacancy {
   languages: { code: string; level?: string }[];
   /** null: the posting names no language, or the reader was never asked. */
   languages_met: boolean | null;
+  work_types: ("part_time" | "full_time" | "remote" | "internship")[];
+  /** Sets a condition on age or gender. */
+  restricts_person: boolean;
+  /** Passes the reader's languages, place and kind of work. */
+  fits_me: boolean;
   collected_on: string;
 }
 

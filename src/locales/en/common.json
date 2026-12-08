@@ -107,7 +107,7 @@
     "role_not_allowed": "This action is not available for your role.",
     "feature_unavailable": "This feature is not part of your current plan.",
     "no_profile": "No profile has been created yet.",
-    "no_student_profile": "Learner profile not found.",
+    "no_student_profile": "Profile not found. Sign out and in again.",
     "birth_date_required": "Please provide a date of birth.",
     "invalid_birth_date": "That date of birth is not valid.",
     "unknown_consent": "Unknown consent type.",
@@ -152,7 +152,10 @@
     "no_questions": "This lesson has no questions.",
     "not_your_learner": "You do not work with this learner.",
     "course_no_skills": "Add at least one skill this course teaches.",
-    "course_is_external": "This course is taken on another platform."
+    "course_is_external": "This course is taken on another platform.",
+    "expected_object": "That answer could not be read. Try again.",
+    "too_many_choices": "Too many options chosen.",
+    "pick_required": "Choose one of the options."
   },
   "adminSetup": {
     "title": "Create an administrator",
@@ -262,7 +265,6 @@
     "careerProgress": "Overall career progress",
     "careerProgressHint": "Profile, capital and plan execution combined",
     "targetProfession": "Target profession",
-    "noTarget": "No profession selected yet",
     "chooseTarget": "Choose a profession",
     "todayTasks": "Today's focus",
     "todayTasksEmpty": "No tasks scheduled. Generate a plan to get your next steps.",
@@ -286,7 +288,12 @@
       "testsPassed": "Tests passed",
       "applications": "Applications",
       "matchingVacancies": "Matching vacancies"
-    }
+    },
+    "chooseGoal": "Choose a goal",
+    "pathCourse": "Your course",
+    "startWithCourse": "Start with the course you picked.",
+    "openings": "Vacancies for you",
+    "openingsHint": "By your profession, languages, city and kind of work"
   },
   "career": {
     "catalogueEmpty": "The profession catalogue is empty",
@@ -326,7 +333,9 @@
     },
     "requirement_REQUIRED": "Required",
     "requirement_PREFERRED": "Preferred",
-    "requirement_OPTIONAL": "Optional"
+    "requirement_OPTIONAL": "Optional",
+    "surveyHint": "Not sure about your choice?",
+    "surveyLink": "Answer 7 questions about your interests"
   },
   "skills": {
     "title": "Skills",
@@ -834,11 +843,13 @@
       "asked_in_vacancies": "Vacancies for your profession ask for this skill.",
       "any_profession": "Useful in any profession.",
       "reach_level": "Reach level {{level}} in {{skill}}.",
-      "portfolio": "Apply what you learned and add it to your portfolio."
+      "portfolio": "Apply what you learned and add it to your portfolio.",
+      "language_for_jobs": "Vacancies for your profession ask for this language: {{skill}}."
     },
     "periodLabel": "Plan length, days",
     "periodCustom": "Custom",
-    "periodRange": "{{min}} to {{max}}"
+    "periodRange": "{{min}} to {{max}}",
+    "needsProfession": "A plan is built around a profession. Choose one and we will lay out the steps."
   },
   "assistant": {
     "title": "AI assistant",
@@ -863,7 +874,8 @@
       "matches_interest": "Matches your interests: {{category}}.",
       "builds_on_skills": "Builds on what you already know: {{category}}.",
       "closes_skill_gap": "Needed for your profession: {{skills}}.",
-      "match_score": "Matched: {{matched}}. Missing: {{missing}}."
+      "match_score": "Matched: {{matched}}. Missing: {{missing}}.",
+      "matches_goal": "Fits your goal."
     },
     "disclaimer": "Recommendations are generated from your own profile data. They are suggestions, not decisions — for medical, legal or financial matters, talk to a qualified specialist."
   },
@@ -890,7 +902,9 @@
       "partial_candidate": "Partial fit",
       "weak_candidate": "Weak fit",
       "no_match_data": "Not enough data"
-    }
+    },
+    "notReady": "The match percentage appears after your first test or course.",
+    "takeTest": "Take a test"
   },
   "employer": {
     "dashboard": "Employer dashboard",
@@ -1651,91 +1665,164 @@
     }
   },
   "intake": {
-    "noChoices": "There is nothing to answer with yet: the list behind this question has not been filled in. Skip it and come back later.",
     "title": "Getting to know you",
-    "greeting": "Hello! A few questions so we can find the right path for you. Most are skippable — you can fill them in later.",
-    "progress": "{{answered}} of {{total}} questions",
-    "send": "Send",
     "skip": "Skip",
-    "level": "level",
-    "searchSkill": "Start typing a skill name",
-    "skillsDisclaimer": "This is your own estimate. A skill confirmed by a test or course counts for considerably more.",
-    "doneTitle": "Thank you, that's everything.",
-    "doneBody": "Your answers fill in the profile, and matching courses, professions and vacancies are computed from them.",
-    "finish": "Create my profile",
     "resumeTitle": "Finish the interview",
-    "resumeBody": "A few questions left. Without them the recommendations stay empty.",
+    "resumeBody": "Less than a minute left. Then your path and matching courses appear.",
     "resumeCta": "Continue",
     "startTitle": "Let's get to know you",
-    "startBody": "A few questions, and your profile, recommendations and plan fill themselves in.",
+    "startBody": "Five short questions, under a minute. Then we suggest where to start.",
     "startCta": "Start",
+    "changeGoal": "Change goal",
+    "notNow": "Not now",
+    "resultStep": "Done",
+    "resultTitle": "Where shall we start?",
+    "resultHint": "Chosen from your answers. Pick one; you can change it later.",
+    "resultEmpty": "Nothing to suggest yet: the catalogue is still being filled. Your answers are saved for later.",
+    "knowRole": "I already know what I want",
+    "pickTasks": "Choose by tasks instead",
+    "rolePlaceholder": "Start typing the name",
+    "roleNotFound": "That profession is not in the list yet. Choose by tasks and we will suggest close ones.",
+    "picked": "{{picked}} of {{max}} chosen",
+    "otherRegion": "Another region",
+    "addLanguage": "Add another language",
+    "jobsHint": "We will show the jobs that suit you first.",
     "q": {
-      "about": "Tell us about yourself.",
-      "aboutHint": "In your own words: what you're studying, what interests you, what you want.",
-      "aboutPlaceholder": "For example: I'm at university, programming interests me, but I don't know which direction to pick.",
-      "educationStatus": "Where are you right now?",
-      "institution": "At which institution?",
-      "institutionPlaceholder": "School or university name",
-      "fieldOfStudy": "What is your field?",
-      "fieldPlaceholder": "For example: information technology",
-      "goals": "What do you want to achieve?",
-      "goalsHint": "Pick as many as apply.",
-      "interests": "What interests you?",
-      "interestsHint": "Pick a few — professions are suggested from these.",
-      "knowsProfession": "Do you know what you want to be?",
-      "targetProfession": "Which profession?",
-      "targetProfessionHint": "You can change this later.",
-      "skills": "Which skills do you have?",
-      "skillsHint": "Search, add, and set your level. Not sure? Skip it.",
-      "experience": "Any experience?",
-      "experienceHint": "Work, projects, volunteering — all of it counts.",
-      "hours": "How much time can you give per week?",
-      "hoursHint": "The plan is built around this.",
-      "languages": "How many languages do you speak, and which?",
-      "languagesHint": "Pick them all and set your level — vacancies are matched on these."
+      "status": "Where are you now?",
+      "primary_goal": "What brought you here?",
+      "target_language": "Which language, and where are you now?",
+      "language_purpose": "What do you need it for?",
+      "skill_area": "Which area?",
+      "skill_start_level": "Where are you starting from?",
+      "tasks": "Which of these would you enjoy doing for a whole day?",
+      "languages": "Your languages",
+      "workplace": "Where and how can you work?",
+      "hours_per_week": "How much time can you give per week?"
+    },
+    "hint": {
+      "primary_goal": "Pick the main one. You can add more goals later.",
+      "tasks": "Choose up to three.",
+      "hours_per_week": "Your plan is built around this."
+    },
+    "field": {
+      "study_year": "Which year?",
+      "target_language_other": "Which language?",
+      "target_language_level": "Your level",
+      "skill_area_other": "What do you want to learn?",
+      "target_role": "Profession",
+      "can_commute_tashkent": "Can you travel to Tashkent?",
+      "work_types": "What kind of work suits you? Choose any."
     },
     "opt": {
-      "school": "School student",
-      "college": "College or lyceum",
-      "university": "University student",
-      "graduate": "Graduate",
-      "notStudying": "Not studying now",
-      "chooseCareer": "Choose a career",
-      "learnNew": "Learn new skills",
-      "improve": "Improve current skills",
-      "internship": "Find an internship",
-      "findJob": "Find a job",
-      "changeCareer": "Change career",
-      "buildCv": "Build a CV",
-      "gainExperience": "Gain experience",
-      "technology": "Technology",
-      "programming": "Programming",
-      "data": "Data",
-      "cybersecurity": "Cybersecurity",
-      "design": "Design",
-      "business": "Business",
-      "marketing": "Marketing",
-      "finance": "Finance",
-      "languages": "Languages",
-      "civic": "Civic work",
-      "knowsYes": "Yes, I know",
-      "knowsNo": "Not sure yet",
-      "job": "Employment",
-      "internshipExp": "Internship",
-      "project": "Projects",
-      "freelance": "Freelance",
-      "volunteer": "Volunteering",
-      "hackathon": "Hackathons",
-      "competition": "Competitions",
-      "certificate": "Certificates",
-      "noExperience": "None yet",
-      "hoursLt3": "Under 3 hours",
-      "hours3to7": "3-7 hours",
-      "hours8to15": "8-15 hours",
-      "hoursGt15": "Over 15 hours"
+      "status": {
+        "school": "School",
+        "college": "College or lyceum",
+        "university": "University",
+        "graduate": "Graduate",
+        "working": "Working",
+        "not_studying": "Not studying now"
+      },
+      "study_year": {
+        "1": "Year 1",
+        "2": "Year 2",
+        "3": "Year 3",
+        "4+": "Year 4+"
+      },
+      "primary_goal": {
+        "language": "Learn a language",
+        "skill": "Learn a new skill",
+        "job": "Find a job or internship",
+        "explore": "Find out what fits me"
+      },
+      "target_language": {
+        "en": "English",
+        "ru": "Russian",
+        "ko": "Korean",
+        "de": "German",
+        "tr": "Turkish",
+        "other": "Other"
+      },
+      "target_language_level": {
+        "none": "None",
+        "basic": "Basic",
+        "conversational": "Can talk",
+        "fluent": "Fluent"
+      },
+      "language_purpose": {
+        "certificate": "IELTS or CEFR certificate",
+        "study_abroad": "Studying abroad",
+        "work": "For work",
+        "everyday": "Travel and everyday life"
+      },
+      "skill_area": {
+        "office_tools": "Computer and office tools",
+        "programming": "Programming",
+        "design": "Design",
+        "marketing_smm": "Marketing and SMM",
+        "finance_accounting": "Finance and accounting",
+        "sales_communication": "Sales and communication",
+        "other": "Other"
+      },
+      "skill_start_level": {
+        "zero": "From zero",
+        "basics": "I know the basics",
+        "deeper": "I want to go deeper"
+      },
+      "task_preferences": {
+        "support": "Helping customers solve problems",
+        "sales": "Convincing people to buy",
+        "smm": "Making posts and videos for social media",
+        "numbers": "Working with numbers and tables",
+        "admin": "Organising documents and schedules",
+        "it": "Building websites or apps",
+        "design": "Designing visuals",
+        "teaching": "Explaining and teaching",
+        "translation": "Translating"
+      },
+      "can_commute_tashkent": {
+        "yes": "Yes",
+        "no": "No"
+      },
+      "work_types": {
+        "part_time": "Part-time",
+        "full_time": "Full-time",
+        "remote": "Remote",
+        "internship": "Internship"
+      },
+      "hours_per_week": {
+        "lt3": "Under 3 hours",
+        "3_7": "3–7 hours",
+        "8_15": "8–15 hours",
+        "gt15": "Over 15 hours"
+      }
     },
-    "languagesCount": "Languages selected: {{total}}",
-    "languageLevel": "Choose a level"
+    "kind": {
+      "profession": "Profession",
+      "course": "Course"
+    },
+    "taughtIn": {
+      "uz": "in Uzbek",
+      "ru": "in Russian",
+      "en": "in English"
+    },
+    "forPurpose": {
+      "certificate": "prepares you for the exam",
+      "study_abroad": "useful for studying abroad",
+      "work": "language for work",
+      "everyday": "everyday language"
+    },
+    "reason": {
+      "your_choice": "You named this profession",
+      "close_to": "Close to “{{name}}”",
+      "tasks": "You chose {{tasks}}",
+      "openings_one": "{{count}} suitable vacancy now",
+      "openings_other": "{{count}} suitable vacancies now",
+      "in_demand": "In demand",
+      "explore": "A good one to try",
+      "free": "Free",
+      "from_zero": "you can start from zero",
+      "goes_deeper": "for those who know the basics"
+    }
   },
   "theme": {
     "switchToDark": "Switch to dark theme",
@@ -2358,7 +2445,10 @@
       "B2": "B2 — upper-intermediate",
       "C1": "C1 — advanced",
       "C2": "C2 — proficient",
-      "native": "Native"
+      "native": "Native",
+      "basic": "Basic",
+      "conversational": "Conversational",
+      "fluent": "Fluent"
     }
   }
 }

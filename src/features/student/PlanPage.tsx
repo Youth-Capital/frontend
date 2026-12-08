@@ -146,7 +146,7 @@ export default function PlanPage() {
       {!data ? (
         <EmptyState
           title={t("plan.noPlan")}
-          description={hasTarget ? t("plan.noPlanHint") : t("dashboard.noTarget")}
+          description={hasTarget ? t("plan.noPlanHint") : t("plan.needsProfession")}
           action={
             hasTarget ? (
               <Button

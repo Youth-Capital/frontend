@@ -198,12 +198,6 @@ export const HOME_BY_ROLE: Record<Role, string> = {
 
 export function homeForUser(user: User): string {
   if (!user.email_verified) return "/auth/verify-email";
-  // The orientation survey is the step straight after registration, so it
-  // comes before anything else a learner might still have open.
-  if (
-    user.role === "STUDENT" && user.profile &&
-    "orientation_pending" in user.profile && user.profile.orientation_pending
-  ) return "/survey";
   if (
     user.role === "STUDENT" && user.profile &&
     "onboarding_completed" in user.profile && !user.profile.onboarding_completed

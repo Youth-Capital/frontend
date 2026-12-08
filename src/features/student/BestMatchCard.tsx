@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { api } from "@/shared/api/client";
+import { useScoresReady } from "@/shared/hooks/useScoresReady";
 import { CardSkeleton } from "@/shared/ui";
 import type { MatchResult, Vacancy } from "@/shared/types/api";
 
@@ -27,6 +28,7 @@ export function BestMatchCard({
   isBest?: boolean;
 }) {
   const { t } = useTranslation();
+  const scoresReady = useScoresReady();
 
   const match = useQuery({
     queryKey: ["match", vacancy.id],
@@ -51,9 +53,11 @@ export function BestMatchCard({
         {isBest ? t("jobs.bestMatch") : t("jobs.thisMatch")}
       </p>
 
-      <div className="mt-4 flex justify-center">
-        <Ring value={score} />
-      </div>
+      {scoresReady && (
+        <div className="mt-4 flex justify-center">
+          <Ring value={score} />
+        </div>
+      )}
 
       <div className="mt-4 text-center">
         <p className="truncate text-sm font-semibold text-ink-900">{vacancy.title}</p>

@@ -24,15 +24,15 @@ interface Stage {
 
 const STAGES: Stage[] = [
   /*
-   * Finding a direction is the first stage, and a direction is the target
-   * profession — every later stage is measured against it. Without one the
-   * band used to stand on "learning", telling somebody who had not chosen
-   * anything yet that they were already on their way.
+   * Finding a direction is the first stage: a target profession, or the course
+   * somebody who came for a language or a skill picked to start with. Without
+   * either the band used to stand on "learning", telling somebody who had not
+   * chosen anything yet that they were already on their way.
    */
   {
     key: "discovered",
     reached: (d) =>
-      Boolean(d.target_profession) &&
+      Boolean(d.target_profession ?? d.path) &&
       (d.intake_completed || d.stats.profile_completion >= 50),
   },
   { key: "learning", reached: (d) => d.stats.courses_enrolled > 0 },
@@ -50,6 +50,21 @@ export function JourneyBand({ data }: { data: StudentDashboard }) {
   // someone verifies a skill before finishing a course.
   const firstOpen = reached.indexOf(false);
   const currentIndex = firstOpen === -1 ? STAGES.length - 1 : firstOpen;
+
+  // A course they picked is where they are going now, whatever profession
+  // the profile held before that.
+  const target =
+    data.path?.kind === "course"
+      ? {
+          label: t("dashboard.pathCourse"),
+          name: data.path.title,
+          to: `/student/courses/${data.path.id}`,
+        }
+      : data.target_profession && {
+          label: t("dashboard.targetProfession"),
+          name: data.target_profession.name,
+          to: "/student/career",
+        };
 
   return (
     <section className="deep journey-band px-5 py-7 sm:px-8 sm:py-9">
@@ -72,35 +87,34 @@ export function JourneyBand({ data }: { data: StudentDashboard }) {
           )}
         </h1>
         <p className="text-sm" style={{ color: "var(--band-muted)" }}>
-          {data.target_profession ? (
+          {target && (
             <>
-              {t("dashboard.targetProfession")}:{" "}
-              <Link
-                to="/student/career"
-                className="font-medium underline-offset-2 hover:underline"
-                style={{ color: "var(--band-accent)" }}
-              >
-                {data.target_profession.name}
-              </Link>
-            </>
-          ) : (
-            <>
-              {t("dashboard.noTarget")}{" "}
-              <Link
-                to="/student/career"
-                className="font-medium underline-offset-2 hover:underline"
-                style={{ color: "var(--band-accent)" }}
-              >
-                {t("dashboard.chooseTarget")}
-              </Link>
+              {target.label}:{" "}
+              <BandLink to={target.to}>{target.name}</BandLink>
+              {" · "}
             </>
           )}
+          <BandLink to="/intake?step=primary_goal">
+            {t(target ? "intake.changeGoal" : "dashboard.chooseGoal")}
+          </BandLink>
         </p>
         </div>
 
         <Journey reached={reached} currentIndex={currentIndex} />
       </div>
     </section>
+  );
+}
+
+function BandLink({ to, children }: { to: string; children: string }) {
+  return (
+    <Link
+      to={to}
+      className="font-medium underline-offset-2 hover:underline"
+      style={{ color: "var(--band-accent)" }}
+    >
+      {children}
+    </Link>
   );
 }
 

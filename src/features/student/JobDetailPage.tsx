@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { api } from "@/shared/api/client";
 import { useApiError } from "@/shared/hooks/useApiError";
+import { useScoresReady } from "@/shared/hooks/useScoresReady";
 import { formatDate, formatSalary, matchTone } from "@/shared/lib/format";
 import {
   Badge,
@@ -27,6 +28,7 @@ export default function JobDetailPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const describeError = useApiError();
+  const scoresReady = useScoresReady();
 
   const [applyOpen, setApplyOpen] = useState(false);
   const [coverLetter, setCoverLetter] = useState("");
@@ -213,46 +215,57 @@ export default function JobDetailPage() {
           {match.data && (
             <Card>
               <CardHeader title={t("jobs.match")} />
-              <p className="text-center text-4xl font-semibold tabular-nums text-brand-700">
-                {match.data.overall_score}%
-              </p>
-              <div className="mt-4 flex flex-col gap-2.5">
-                <ProgressBar
-                  label={t("match.coverage")}
-                  value={match.data.coverage_score}
-                  showLabel
-                  size="sm"
-                  tone={matchTone(match.data.coverage_score)}
-                />
-                <ProgressBar
-                  label={t("match.knowledge")}
-                  value={match.data.knowledge_score}
-                  showLabel
-                  size="sm"
-                  tone={matchTone(match.data.knowledge_score)}
-                />
-                <ProgressBar
-                  label={t("match.verification")}
-                  value={match.data.verification_score}
-                  showLabel
-                  size="sm"
-                  tone={matchTone(match.data.verification_score)}
-                />
-                <ProgressBar
-                  label={t("match.experience")}
-                  value={match.data.experience_score}
-                  showLabel
-                  size="sm"
-                  tone={matchTone(match.data.experience_score)}
-                />
-              </div>
+              {scoresReady ? (
+                <>
+                  <p className="text-center text-4xl font-semibold tabular-nums text-brand-700">
+                    {match.data.overall_score}%
+                  </p>
+                  <div className="mt-4 flex flex-col gap-2.5">
+                    <ProgressBar
+                      label={t("match.coverage")}
+                      value={match.data.coverage_score}
+                      showLabel
+                      size="sm"
+                      tone={matchTone(match.data.coverage_score)}
+                    />
+                    <ProgressBar
+                      label={t("match.knowledge")}
+                      value={match.data.knowledge_score}
+                      showLabel
+                      size="sm"
+                      tone={matchTone(match.data.knowledge_score)}
+                    />
+                    <ProgressBar
+                      label={t("match.verification")}
+                      value={match.data.verification_score}
+                      showLabel
+                      size="sm"
+                      tone={matchTone(match.data.verification_score)}
+                    />
+                    <ProgressBar
+                      label={t("match.experience")}
+                      value={match.data.experience_score}
+                      showLabel
+                      size="sm"
+                      tone={matchTone(match.data.experience_score)}
+                    />
+                  </div>
 
-              <div className="mt-4">
-                <h3 className="mb-2 text-sm font-semibold text-ink-800">
-                  {t("jobs.matchWhy")}
-                </h3>
-                <MatchExplanation reasons={match.data.explanation} />
-              </div>
+                  <div className="mt-4">
+                    <h3 className="mb-2 text-sm font-semibold text-ink-800">
+                      {t("jobs.matchWhy")}
+                    </h3>
+                    <MatchExplanation reasons={match.data.explanation} />
+                  </div>
+                </>
+              ) : (
+                <p className="text-sm text-ink-600">
+                  {t("match.notReady")}{" "}
+                  <Link to="/student/tests" className="font-medium text-brand-700 underline underline-offset-2">
+                    {t("match.takeTest")}
+                  </Link>
+                </p>
+              )}
             </Card>
           )}
 

@@ -126,7 +126,7 @@ export const router = createBrowserRouter([
   },
 
   {
-    // The intake interview. Server-driven, so a refresh resumes
+    // The five sign-up questions. Server-driven, so a refresh resumes
     // rather than restarting.
     path: "/intake",
     element: (
@@ -136,7 +136,7 @@ export const router = createBrowserRouter([
     ),
   },
   {
-    // The orientation survey, the step right after registration. Every
+    // The orientation survey, offered on the career page. Every
     // Back/Continue is saved on the server, so a refresh or a new sign-in
     // reopens on the same question.
     path: "/survey",

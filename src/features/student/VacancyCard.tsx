@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { useScoresReady } from "@/shared/hooks/useScoresReady";
 import { formatSalary, matchTone } from "@/shared/lib/format";
 import { Tile } from "@/shared/ui";
 import type { Vacancy } from "@/shared/types/api";
@@ -34,7 +35,8 @@ export function VacancyCard({
     ),
   ].filter(Boolean) as string[];
 
-  const score = vacancy.my_match?.score;
+  const scoresReady = useScoresReady();
+  const score = scoresReady ? vacancy.my_match?.score : undefined;
 
   /*
    * Why this vacancy is being shown, not how well it fits.

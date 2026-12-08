@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 
 import { api } from "@/shared/api/client";
 import { AssistantChat } from "@/features/assistant/AssistantChat";
+import { useScoresReady } from "@/shared/hooks/useScoresReady";
 import { scoreTone } from "@/shared/lib/format";
 import {
   Badge,
@@ -51,6 +52,7 @@ interface AssistantResponse {
 export default function AssistantPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const scoresReady = useScoresReady();
 
   const assistant = useQuery({
     queryKey: ["assistant"],
@@ -129,7 +131,11 @@ export default function AssistantPage() {
         <Card>
           <CardHeader
             title={t("assistant.knowledgeInsight")}
-            subtitle={`${t("knowledge.average")}: ${data?.knowledge.average_score ?? 0}%`}
+            subtitle={
+              data?.knowledge.strongest.length
+                ? `${t("knowledge.average")}: ${data.knowledge.average_score}%`
+                : undefined
+            }
           />
 
           {(data?.knowledge.strongest.length ?? 0) === 0 ? (
@@ -207,14 +213,20 @@ export default function AssistantPage() {
             />
           ) : (
             <>
-              <div className="mb-4">
-                <ProgressBar
-                  label={data.skill_gap.profession}
-                  value={data.skill_gap.readiness}
-                  showLabel
-                  tone={scoreTone(data.skill_gap.readiness)}
-                />
-              </div>
+              {scoresReady ? (
+                <div className="mb-4">
+                  <ProgressBar
+                    label={data.skill_gap.profession}
+                    value={data.skill_gap.readiness}
+                    showLabel
+                    tone={scoreTone(data.skill_gap.readiness)}
+                  />
+                </div>
+              ) : (
+                <p className="mb-4 text-sm font-medium text-ink-800">
+                  {data.skill_gap.profession}
+                </p>
+              )}
 
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
                 {t("assistant.nextActions")}
@@ -246,7 +258,9 @@ export default function AssistantPage() {
             <div key={career.ref_id} className="rounded-xl border border-ink-200 p-3">
               <div className="flex items-start justify-between gap-2">
                 <span className="font-medium text-ink-900">{career.title}</span>
-                <Badge tone={scoreTone(career.score)}>{career.score}%</Badge>
+                {scoresReady && (
+                  <Badge tone={scoreTone(career.score)}>{career.score}%</Badge>
+                )}
               </div>
               <p className="mt-1 text-xs text-ink-500">
                 {t(`assistant.note.${career.reason_code}`, {
@@ -309,9 +323,11 @@ export default function AssistantPage() {
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
-                    <Badge tone={scoreTone(recommendation.score)}>
-                      {recommendation.score}%
-                    </Badge>
+                    {scoresReady && (
+                      <Badge tone={scoreTone(recommendation.score)}>
+                        {recommendation.score}%
+                      </Badge>
+                    )}
                     {link && (
                       <Link
                         to={link}

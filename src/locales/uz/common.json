@@ -107,7 +107,7 @@
     "role_not_allowed": "Bu amal sizning rolingiz uçun mavjud emas.",
     "feature_unavailable": "Bu imkoniyat joriy tarifingizga kirmaydi.",
     "no_profile": "Profil hali yaratilmagan.",
-    "no_student_profile": "Öquvçi profili topilmadi.",
+    "no_student_profile": "Profil topilmadi. Çiqib, qayta kiring.",
     "birth_date_required": "Tuğilgan sanani kiriting.",
     "invalid_birth_date": "Tuğilgan sana notöğri.",
     "unknown_consent": "Noma'lum rozilik turi.",
@@ -152,7 +152,10 @@
     "no_questions": "Bu darsda savollar yöq.",
     "not_your_learner": "Siz bu öquvçi bilan işlamaysiz.",
     "course_no_skills": "Kurs örgatadigan kamida bitta könikmani qöşing.",
-    "course_is_external": "Bu kurs boşqa platformada ötiladi."
+    "course_is_external": "Bu kurs boşqa platformada ötiladi.",
+    "expected_object": "Javobni öqib bölmadi. Qayta urinib köring.",
+    "too_many_choices": "Juda köp variant tanlandi.",
+    "pick_required": "Variantlardan birini tanlang."
   },
   "adminSetup": {
     "title": "Administrator yaratiş",
@@ -262,7 +265,6 @@
     "careerProgress": "Umumiy karyera progressi",
     "careerProgressHint": "Profil, kapital va reja bajarilişi birgalikda",
     "targetProfession": "Maqsadli kasb",
-    "noTarget": "Kasb hali tanlanmagan",
     "chooseTarget": "Kasb tanlaş",
     "todayTasks": "Bugungi fokus",
     "todayTasksEmpty": "Vazifa yöq. Keyingi qadamlar uçun reja tuzing.",
@@ -286,7 +288,12 @@
       "testsPassed": "Topşirilgan testlar",
       "applications": "Arizalar",
       "matchingVacancies": "Mos vakansiyalar"
-    }
+    },
+    "chooseGoal": "Maqsad tanlaş",
+    "pathCourse": "Kursingiz",
+    "startWithCourse": "Tanlagan kursingizdan boşlang.",
+    "openings": "Siz uçun vakansiyalar",
+    "openingsHint": "Kasbingiz, tillaringiz, hududingiz va bandligingizga mos"
   },
   "career": {
     "catalogueEmpty": "Kasblar röyxati hozirça böş",
@@ -326,7 +333,9 @@
     },
     "requirement_REQUIRED": "Majburiy",
     "requirement_PREFERRED": "Ma'qul",
-    "requirement_OPTIONAL": "Ixtiyoriy"
+    "requirement_OPTIONAL": "Ixtiyoriy",
+    "surveyHint": "Işonçingiz komil emasmi?",
+    "surveyLink": "Qiziqişlaringiz haqida 7 ta savolga javob bering"
   },
   "skills": {
     "title": "Könikmalar",
@@ -834,11 +843,13 @@
       "asked_in_vacancies": "Kasbingiz böyiça vakansiyalarda şu könikma söraladi.",
       "any_profession": "Har qanday kasbda kerak böladi.",
       "reach_level": "{{skill}} böyiça {{level}}-darajaga çiqing.",
-      "portfolio": "Örganganingizni qöllang va portfolioga qöşing."
+      "portfolio": "Örganganingizni qöllang va portfolioga qöşing.",
+      "language_for_jobs": "Kasbingiz böyiça vakansiyalarda til bilimi söraladi: {{skill}}."
     },
     "periodLabel": "Reja muddati, kun",
     "periodCustom": "Özim",
-    "periodRange": "{{min}} dan {{max}} gaça"
+    "periodRange": "{{min}} dan {{max}} gaça",
+    "needsProfession": "Reja kasbga qarab tuziladi. Kasbni tanlang, qadamlarni yozib beramiz."
   },
   "assistant": {
     "title": "AI yordamçi",
@@ -863,7 +874,8 @@
       "matches_interest": "Qiziqişlaringizga mos: {{category}}.",
       "builds_on_skills": "Mavjud könikmalaringizni rivojlantiradi: {{category}}.",
       "closes_skill_gap": "Kasbingiz uçun kerak: {{skills}}.",
-      "match_score": "Mos keldi: {{matched}}. Yetişmaydi: {{missing}}."
+      "match_score": "Mos keldi: {{matched}}. Yetişmaydi: {{missing}}.",
+      "matches_goal": "Maqsadingizga mos."
     },
     "disclaimer": "Tavsiyalar profil ma'lumotlaringiz asosida tuziladi. Bu qaror emas, taklif — tibbiy, huquqiy va moliyaviy masalalarda malakali mutaxassisga murojaat qiling."
   },
@@ -890,7 +902,9 @@
       "partial_candidate": "Qisman mos",
       "weak_candidate": "Kam mos",
       "no_match_data": "Ma'lumot yetarli emas"
-    }
+    },
+    "notReady": "Moslik foizi birinçi test yoki kursdan keyin çiqadi.",
+    "takeTest": "Test topşiriş"
   },
   "employer": {
     "dashboard": "Iş beruvçi paneli",
@@ -1651,91 +1665,164 @@
     }
   },
   "intake": {
-    "noChoices": "Javob beriş uçun variant yöq: bu savol uçun röyxat hali töldirilmagan. Ötkazib yuboring — keyinroq qaytasiz.",
     "title": "Tanişuv",
-    "greeting": "Salom! Sizga mos yöl topiş uçun bir neçta savol beraman. Köpini ötkazib yuboriş mumkin — keyin ham töldirasiz.",
-    "progress": "{{answered}} / {{total}} savol",
-    "send": "Yuboriş",
     "skip": "Ötkazib yuboriş",
-    "level": "daraja",
-    "searchSkill": "Könikma nomini yozing",
-    "skillsDisclaimer": "Bu sizning öz bahoyingiz. Test yoki kurs bilan tasdiqlanganda u ança oğirroq böladi.",
-    "doneTitle": "Rahmat, hammasi tayyor.",
-    "doneBody": "Javoblaringiz asosida profil töldiriladi va sizga mos kurslar, kasblar va vakansiyalar hisoblanadi.",
-    "finish": "Profilni yaratiş",
     "resumeTitle": "Tanişuvni yakunlang",
-    "resumeBody": "Bir neçta savol qoldi. Ularsiz tavsiyalar böş bölib qoladi.",
+    "resumeBody": "Bir daqiqadan kam vaqt qoldi. Şundan keyin yölingiz va mos kurslar paydo böladi.",
     "resumeCta": "Davom etiş",
     "startTitle": "Keling, tanişamiz",
-    "startBody": "Bir neçta savol — va profil, tavsiyalar hamda reja özi töladi.",
+    "startBody": "Beşta qisqa savol, bir daqiqadan kam. Keyin nimadan boşlaşni tanlab beramiz.",
     "startCta": "Boşlaş",
+    "changeGoal": "Maqsadni özgartiriş",
+    "notNow": "Hozir emas",
+    "resultStep": "Tayyor",
+    "resultTitle": "Nimadan boşlaymiz?",
+    "resultHint": "Javoblaringiz asosida tanladik. Bittasini tanlang, keyin özgartirsa böladi.",
+    "resultEmpty": "Hozirça taklif yöq: katalog hali töldirilmoqda. Javoblaringiz saqlandi, keyin kerak böladi.",
+    "knowRole": "Kim bölib işlaşni bilaman",
+    "pickTasks": "Maşğulotlar böyiça tanlaş",
+    "rolePlaceholder": "Nomini yozişni boşlang",
+    "roleNotFound": "Bunday kasb hali röyxatda yöq. Maşğulotlar böyiça tanlang, yaqinlarini taklif qilamiz.",
+    "picked": "{{max}} tadan {{picked}} tasi tanlandi",
+    "otherRegion": "Boşqa hudud",
+    "addLanguage": "Yana bir til qöşiş",
+    "jobsHint": "Avval sizga mos vakansiyalarni körsatamiz.",
     "q": {
-      "about": "Özingiz haqingizda gapirib bering.",
-      "aboutHint": "Erkin yozing: nima örganyapsiz, nima qiziq, nimani xohlaysiz.",
-      "aboutPlaceholder": "Masalan: universitetda öqiyman, dasturlaş qiziq, lekin qaysi yönaliş ekanini bilmayman.",
-      "educationStatus": "Hozir qayerdasiz?",
-      "institution": "Qaysi öquv muassasasida?",
-      "institutionPlaceholder": "Maktab yoki universitet nomi",
-      "fieldOfStudy": "Yönalişingiz qanday?",
-      "fieldPlaceholder": "Masalan: axborot texnologiyalari",
-      "goals": "Nimaga erişmoqçisiz?",
-      "goalsHint": "Bir neçtasini tanlaş mumkin.",
-      "interests": "Nima qiziqtiradi?",
-      "interestsHint": "Bir neçtasini tanlang — şu asosda kasb taklif qilinadi.",
-      "knowsProfession": "Kim bölişni bilasizmi?",
-      "targetProfession": "Qaysi kasb?",
-      "targetProfessionHint": "Keyin özgartirsa böladi.",
-      "skills": "Qanday könikmalaringiz bor?",
-      "skillsHint": "Qidiruvdan tanlang va darajani belgilang. Bilmasangiz — ötkazib yuboring.",
-      "experience": "Tajribangiz bormi?",
-      "experienceHint": "Iş, loyiha, köngilli faoliyat — hammasi hisobga olinadi.",
-      "hours": "Haftasiga qança vaqt ajrata olasiz?",
-      "hoursHint": "Reja şunga qarab tuziladi.",
-      "languages": "Neçta til bilasiz va qaysilar?",
-      "languagesHint": "Hammasini belgilang va darajasini körsating — vakansiyalar şunga qarab tanlanadi."
+      "status": "Hozir qayerdasiz?",
+      "primary_goal": "Sizni bu yerga nima olib keldi?",
+      "target_language": "Qaysi til va darajangiz qanday?",
+      "language_purpose": "Til sizga nima uçun kerak?",
+      "skill_area": "Qaysi yönaliş?",
+      "skill_start_level": "Nimadan boşlaysiz?",
+      "tasks": "Bulardan qaysi biri bilan kun böyi maşğul böliş sizga yoqardi?",
+      "languages": "Qaysi tillarni bilasiz?",
+      "workplace": "Qayerda va qanday işlay olasiz?",
+      "hours_per_week": "Haftasiga qança vaqt ajrata olasiz?"
+    },
+    "hint": {
+      "primary_goal": "Eng asosiysini tanlang. Boşqa maqsadlarni keyin qöşasiz.",
+      "tasks": "Uçtagaça tanlaş mumkin.",
+      "hours_per_week": "Rejangiz şu vaqtga qarab tuziladi."
+    },
+    "field": {
+      "study_year": "Neçançi kursda?",
+      "target_language_other": "Qaysi til?",
+      "target_language_level": "Darajangiz",
+      "skill_area_other": "Nimani örganmoqçisiz?",
+      "target_role": "Kasb",
+      "can_commute_tashkent": "Toşkentga qatnay olasizmi?",
+      "work_types": "Qanday iş mos keladi? Bir neçtasini tanlaş mumkin."
     },
     "opt": {
-      "school": "Maktab öquvçisiman",
-      "college": "Kollej yoki litseyda",
-      "university": "Universitetda",
-      "graduate": "Bitirganman",
-      "notStudying": "Hozir öqimayman",
-      "chooseCareer": "Kasb tanlaş",
-      "learnNew": "Yangi könikma örganiş",
-      "improve": "Bor könikmani kuçaytiriş",
-      "internship": "Amaliyot topiş",
-      "findJob": "Iş topiş",
-      "changeCareer": "Kasbni özgartiriş",
-      "buildCv": "CV tayyorlaş",
-      "gainExperience": "Tajriba orttiriş",
-      "technology": "Texnologiya",
-      "programming": "Dasturlaş",
-      "data": "Ma'lumotlar",
-      "cybersecurity": "Kiberxavfsizlik",
-      "design": "Dizayn",
-      "business": "Biznes",
-      "marketing": "Marketing",
-      "finance": "Moliya",
-      "languages": "Tillar",
-      "civic": "Jamoat faoliyati",
-      "knowsYes": "Ha, bilaman",
-      "knowsNo": "Hali aniq emas",
-      "job": "Iş tajribasi",
-      "internshipExp": "Amaliyot",
-      "project": "Loyihalar",
-      "freelance": "Frilans",
-      "volunteer": "Köngillilik",
-      "hackathon": "Xakaton",
-      "competition": "Tanlovlar",
-      "certificate": "Sertifikatlar",
-      "noExperience": "Hali yöq",
-      "hoursLt3": "3 soatdan kam",
-      "hours3to7": "3-7 soat",
-      "hours8to15": "8-15 soat",
-      "hoursGt15": "15 soatdan köp"
+      "status": {
+        "school": "Maktabda",
+        "college": "Kollej yoki litseyda",
+        "university": "Universitetda",
+        "graduate": "Öqişni tugatganman",
+        "working": "Işlayman",
+        "not_studying": "Hozir öqimayman"
+      },
+      "study_year": {
+        "1": "1-kurs",
+        "2": "2-kurs",
+        "3": "3-kurs",
+        "4+": "4-kurs va yuqori"
+      },
+      "primary_goal": {
+        "language": "Til örganiş",
+        "skill": "Yangi könikma örganiş",
+        "job": "Iş yoki amaliyot topiş",
+        "explore": "Menga nima mosligini biliş"
+      },
+      "target_language": {
+        "en": "Ingliz",
+        "ru": "Rus",
+        "ko": "Koreys",
+        "de": "Nemis",
+        "tr": "Turk",
+        "other": "Boşqa"
+      },
+      "target_language_level": {
+        "none": "Bilmayman",
+        "basic": "Boşlanğiç",
+        "conversational": "Gaplaşa olaman",
+        "fluent": "Erkin"
+      },
+      "language_purpose": {
+        "certificate": "IELTS yoki CEFR sertifikati",
+        "study_abroad": "Çet elda öqiş",
+        "work": "Iş uçun",
+        "everyday": "Sayohat va kundalik hayot"
+      },
+      "skill_area": {
+        "office_tools": "Kompyuter va ofis dasturlari",
+        "programming": "Dasturlaş",
+        "design": "Dizayn",
+        "marketing_smm": "Marketing va SMM",
+        "finance_accounting": "Moliya va buxgalteriya",
+        "sales_communication": "Sotuv va muloqot",
+        "other": "Boşqa"
+      },
+      "skill_start_level": {
+        "zero": "Noldan",
+        "basics": "Asoslarini bilaman",
+        "deeper": "Çuqurroq örganmoqçiman"
+      },
+      "task_preferences": {
+        "support": "Mijozlarning muammosini hal qiliş",
+        "sales": "Odamlarni sotib olişga işontiriş",
+        "smm": "Ijtimoiy tarmoqlar uçun post va video qiliş",
+        "numbers": "Raqamlar va jadvallar bilan işlaş",
+        "admin": "Hujjatlar va jadvalni tartibga soliş",
+        "it": "Sayt yoki ilova yaratiş",
+        "design": "Dizayn va rasmlar çiziş",
+        "teaching": "Tuşuntiriş va örgatiş",
+        "translation": "Tarjima qiliş"
+      },
+      "can_commute_tashkent": {
+        "yes": "Ha",
+        "no": "Yöq"
+      },
+      "work_types": {
+        "part_time": "Yarim kun",
+        "full_time": "Töliq kun",
+        "remote": "Masofadan",
+        "internship": "Amaliyot"
+      },
+      "hours_per_week": {
+        "lt3": "3 soatdan kam",
+        "3_7": "3–7 soat",
+        "8_15": "8–15 soat",
+        "gt15": "15 soatdan köp"
+      }
     },
-    "languagesCount": "Tanlangan tillar: {{total}}",
-    "languageLevel": "Darajani tanlang"
+    "kind": {
+      "profession": "Kasb",
+      "course": "Kurs"
+    },
+    "taughtIn": {
+      "uz": "özbek tilida",
+      "ru": "rus tilida",
+      "en": "ingliz tilida"
+    },
+    "forPurpose": {
+      "certificate": "imtihonga tayyorlaydi",
+      "study_abroad": "çet elda öqişga yordam beradi",
+      "work": "iş uçun til",
+      "everyday": "kundalik til"
+    },
+    "reason": {
+      "your_choice": "Siz şu kasbni aytdingiz",
+      "close_to": "«{{name}}» kasbiga yaqin",
+      "tasks": "Siz tanladingiz: {{tasks}}",
+      "openings_one": "hozir {{count}} ta mos vakansiya bor",
+      "openings_other": "hozir {{count}} ta mos vakansiya bor",
+      "in_demand": "Mehnat bozorida talab yuqori",
+      "explore": "Sinab köriş uçun yaxşi variant",
+      "free": "Bepul",
+      "from_zero": "noldan boşlasa böladi",
+      "goes_deeper": "asoslarini biladiganlar uçun"
+    }
   },
   "theme": {
     "switchToDark": "Tungi rejimga ötiş",
@@ -2358,7 +2445,10 @@
       "B2": "B2 — örtadan yuqori",
       "C1": "C1 — erkin",
       "C2": "C2 — mukammal",
-      "native": "Ona tili"
+      "native": "Ona tili",
+      "basic": "Boşlanğiç",
+      "conversational": "Gaplaşa oladi",
+      "fluent": "Erkin"
     }
   }
 }

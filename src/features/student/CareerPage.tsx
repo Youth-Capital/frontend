@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "@/shared/api/client";
 import { useAuth } from "@/shared/auth/AuthContext";
 import { useApiError } from "@/shared/hooks/useApiError";
+import { useScoresReady } from "@/shared/hooks/useScoresReady";
 import { scoreTone } from "@/shared/lib/format";
 import {
   Button,
@@ -77,10 +78,12 @@ export default function CareerPage() {
   const describeError = useApiError();
   const { user, refreshUser } = useAuth();
   const queryClient = useQueryClient();
+  const scoresReady = useScoresReady();
 
   const profile = user?.profile as {
     target_profession_id?: string | null;
     custom_profession?: string;
+    orientation_pending?: boolean;
   } | null;
   const targetId = profile?.target_profession_id ?? null;
   const custom = targetId ? "" : (profile?.custom_profession ?? "");
@@ -277,6 +280,18 @@ export default function CareerPage() {
         )}
       </Card>
 
+      {profile?.orientation_pending && (
+        <p className="text-sm text-ink-600">
+          {t("career.surveyHint")}{" "}
+          <Link
+            to="/survey"
+            className="font-semibold text-brand-700 underline underline-offset-4 hover:no-underline"
+          >
+            {t("career.surveyLink")}
+          </Link>
+        </p>
+      )}
+
       {!targetId && !showField && (professions.data?.length ?? 0) > 0 && (
         <EmptyState
           title={t("career.selectProfession")}
@@ -382,17 +397,21 @@ export default function CareerPage() {
                     <p className="text-sm font-medium text-ink-800">
                       {match.profession_name}
                     </p>
-                    <div className="mt-1.5">
-                      <ProgressBar
-                        value={match.score}
-                        tone={scoreTone(match.score)}
-                        size="sm"
-                      />
-                    </div>
+                    {scoresReady && (
+                      <div className="mt-1.5">
+                        <ProgressBar
+                          value={match.score}
+                          tone={scoreTone(match.score)}
+                          size="sm"
+                        />
+                      </div>
+                    )}
                   </div>
-                  <span className="w-12 shrink-0 text-right text-sm font-semibold tabular-nums text-ink-700">
-                    {match.score}%
-                  </span>
+                  {scoresReady && (
+                    <span className="w-12 shrink-0 text-right text-sm font-semibold tabular-nums text-ink-700">
+                      {match.score}%
+                    </span>
+                  )}
                   <Button
                     variant="secondary"
                     size="sm"
