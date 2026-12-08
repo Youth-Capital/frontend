@@ -16,7 +16,9 @@ import type { OrientationAnswer, OrientationState } from "@/shared/types/api";
 const KEY = ["orientation"];
 
 /**
- * The orientation survey — the step right after registration.
+ * The orientation survey, for whoever wants to think about a direction.
+ *
+ * Sign-up no longer stops here: it asks five questions and no more.
  *
  * The server holds the bank, the answers and the position. This page only
  * draws the current question and reports each Back / Continue, so a refreshed

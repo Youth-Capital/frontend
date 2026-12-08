@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { api } from "@/shared/api/client";
+import { useScoresReady } from "@/shared/hooks/useScoresReady";
 
 import { BestMatchCard } from "./BestMatchCard";
 import { VacancyCard } from "./VacancyCard";
@@ -22,18 +23,19 @@ import type {
   Vacancy,
 } from "@/shared/types/api";
 import { ExternalVacancyCard } from "./ExternalVacancyCard";
-import { matchesFilters, restrictsByPerson } from "./externalListings";
+import { JobQuestionsCard } from "./JobQuestionsCard";
+import { matchesFilters } from "./externalListings";
 
 type Tab = "all" | "saved" | "matched";
 
-function languageRank({ languages_met }: ExternalVacancy): number {
-  if (languages_met === null) return 1;
-  return languages_met ? 0 : 2;
+function fitRank({ fits_me, languages_met }: ExternalVacancy): number {
+  return (fits_me ? 0 : 2) + (languages_met ? 0 : 1);
 }
 
 export default function JobsPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const scoresReady = useScoresReady();
 
   const [tab, setTab] = useState<Tab>("all");
   const [search, setSearch] = useState("");
@@ -51,14 +53,18 @@ export default function JobsPage() {
   });
 
   const vacancies = useQuery({
-    queryKey: ["vacancies", tab, search, region, employmentType, minMatch],
+    queryKey: ["vacancies", tab, search, region, employmentType, minMatch, scoresReady],
     queryFn: async () => {
       const params = new URLSearchParams({ page_size: "50", open_only: "true" });
       if (search) params.set("search", search);
       if (region) params.set("region", region);
       if (employmentType) params.set("employment_type", employmentType);
-      if (tab === "matched" || minMatch) params.set("min_match", minMatch || "40");
-      // Leaves out jobs that require a language the learner does not speak.
+      // Before the first test or course every score is near zero, and a floor
+      // would leave nothing: then it is the conditions below that match.
+      if (minMatch || (tab === "matched" && scoresReady)) {
+        params.set("min_match", minMatch || "40");
+      }
+      // Leaves out jobs that need another language, place or kind of work.
       if (tab === "matched") params.set("recommended", "true");
       const { data } = await api.get<Paginated<Vacancy>>(
         `/jobs/vacancies/?${params.toString()}`,
@@ -91,16 +97,16 @@ export default function JobsPage() {
      swallowed: a list that quietly returns fewer rows than the board it
      came from is a list nobody can check. */
   const externalAllowed = (external.data ?? []).filter(
-    (vacancy) => !restrictsByPerson(vacancy),
+    (vacancy) => !vacancy.restricts_person,
   );
   const externalHidden = (external.data?.length ?? 0) - externalAllowed.length;
   const regionCode = regions.data?.find((item) => item.id === region)?.code ?? "";
   // A minimum match leaves them out altogether: they are not scored.
   const externalRows = (tab === "all" && !minMatch ? externalAllowed : [])
     .filter((vacancy) => matchesFilters(vacancy, { search, regionCode, employmentType }))
-    // Listings whose languages the reader speaks first, the ones they fall
-    // short on last, and the server's order kept within each group.
-    .sort((a, b) => languageRank(a) - languageRank(b));
+    // What the reader could take first, with the server's order kept within
+    // each group.
+    .sort((a, b) => fitRank(a) - fitRank(b));
 
   const saved = useQuery({
     queryKey: ["saved-vacancies"],
@@ -142,6 +148,8 @@ export default function JobsPage() {
         title={t("jobs.title")}
         subtitle={t("jobs.subtitle")}
       />
+
+      <JobQuestionsCard />
 
       <Tabs<Tab>
         active={tab}
@@ -192,16 +200,18 @@ export default function JobsPage() {
               ),
             )}
           </Select>
-          <Select
-            id="job-match"
-            value={minMatch}
-            onChange={(event) => setMinMatch(event.target.value)}
-          >
-            <option value="">{t("jobs.minMatch")}</option>
-            <option value="80">80%+</option>
-            <option value="60">60%+</option>
-            <option value="40">40%+</option>
-          </Select>
+          {scoresReady && (
+            <Select
+              id="job-match"
+              value={minMatch}
+              onChange={(event) => setMinMatch(event.target.value)}
+            >
+              <option value="">{t("jobs.minMatch")}</option>
+              <option value="80">80%+</option>
+              <option value="60">60%+</option>
+              <option value="40">40%+</option>
+            </Select>
+          )}
         </div>
       )}
 

@@ -320,7 +320,7 @@ export function CapitalBloom({ dimensions, overall, measured, total }: Props) {
                 textAnchor="middle"
                 className="fill-ink-900 font-display text-[34px] font-semibold tabular-nums"
               >
-                {overall}
+                {measured > 0 ? overall : "—"}
               </text>
               <text
                 x={CX}
@@ -339,7 +339,7 @@ export function CapitalBloom({ dimensions, overall, measured, total }: Props) {
       <div className="flex flex-col gap-2.5 sm:hidden">
         <div className="mb-1 flex items-baseline gap-2">
           <span className="text-3xl font-semibold tabular-nums text-ink-900">
-            {overall}
+            {measured > 0 ? overall : "—"}
           </span>
           <span className="text-sm text-ink-500">
             {measured}/{total} {t("capital.axesShort")}

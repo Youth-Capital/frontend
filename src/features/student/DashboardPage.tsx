@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { StreakCard } from "./StreakCard";
 import { api } from "@/shared/api/client";
 import { useApiError } from "@/shared/hooks/useApiError";
+import { useScoresReady } from "@/shared/hooks/useScoresReady";
 import { CapitalBloom, CapitalUnlockList } from "@/shared/ui/CapitalBloom";
 import { PERIOD_DEFAULT } from "./PlanPeriod";
 import { resolveTaskTitle } from "@/shared/lib/format";
@@ -29,6 +30,7 @@ export default function DashboardPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const scoresReady = useScoresReady();
 
   const dashboard = useQuery({
     queryKey: ["student", "dashboard"],
@@ -145,14 +147,18 @@ export default function DashboardPage() {
 
           {data.today_tasks.length === 0 ? (
             <EmptyState
-              title={t("dashboard.todayTasksEmpty")}
+              title={t(
+                data.target_profession || !data.path
+                  ? "dashboard.todayTasksEmpty"
+                  : "dashboard.startWithCourse",
+              )}
               description={
                 generatePlan.isError ? describeError(generatePlan.error) : undefined
               }
               action={
-                /* The same two cases as the plan page: with a profession
-                   the shortcut generates, without one it leads to the
-                   choice that has to come first. The label states the
+                /* A plan needs a profession. Somebody who came for a
+                   language or a skill has a course instead, and starts
+                   there; with neither, the goal comes first. The label states the
                    length this shortcut uses — the plan page is where a
                    different one is chosen. */
                 data.target_profession ? (
@@ -164,9 +170,16 @@ export default function DashboardPage() {
                       days: t("common.days", { count: PERIOD_DEFAULT }),
                     })}
                   </Button>
+                ) : data.path ? (
+                  <Link
+                    to={`/student/courses/${data.path.id}`}
+                    className={buttonClassName()}
+                  >
+                    {data.path.title}
+                  </Link>
                 ) : (
-                  <Link to="/student/career" className={buttonClassName()}>
-                    {t("dashboard.chooseTarget")}
+                  <Link to="/intake?step=primary_goal" className={buttonClassName()}>
+                    {t("dashboard.chooseGoal")}
                   </Link>
                 )
               }
@@ -243,7 +256,11 @@ export default function DashboardPage() {
                 </span>
               </div>
               <div className="mt-2">
-                <ProgressBar value={data.plan.progress} showLabel size="sm" />
+                <ProgressBar
+                  value={data.plan.progress}
+                  showLabel={data.plan.progress > 0}
+                  size="sm"
+                />
               </div>
             </div>
           )}
@@ -255,24 +272,26 @@ export default function DashboardPage() {
             of courses each have a page of their own in the menu, and none of
             them told anybody what to do next.
           */}
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-ink-200 pt-4 text-sm">
-            <span className="text-ink-600">
-              {t("dashboard.careerProgress")}:{" "}
-              <span className="font-semibold tabular-nums text-ink-900">
-                {data.career_progress}%
+          {scoresReady && (
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-ink-200 pt-4 text-sm">
+              <span className="text-ink-600">
+                {t("dashboard.careerProgress")}:{" "}
+                <span className="font-semibold tabular-nums text-ink-900">
+                  {data.career_progress}%
+                </span>
               </span>
-            </span>
 
-            {stats.matching_vacancies > 0 && (
-              <Link
-                to="/student/jobs"
-                className="-my-3 py-3 font-medium text-brand-600 hover:text-brand-700"
-              >
-                {t("dashboard.stats.matchingVacancies")}:{" "}
-                <span className="tabular-nums">{stats.matching_vacancies}</span>
-              </Link>
-            )}
-          </div>
+              {stats.matching_vacancies > 0 && (
+                <Link
+                  to="/student/jobs"
+                  className="-my-3 py-3 font-medium text-brand-600 hover:text-brand-700"
+                >
+                  {t("dashboard.stats.matchingVacancies")}:{" "}
+                  <span className="tabular-nums">{stats.matching_vacancies}</span>
+                </Link>
+              )}
+            </div>
+          )}
         </Card>
 
         {/* Recommendations, each with a stated reason */}
@@ -313,7 +332,7 @@ export default function DashboardPage() {
                       : "—",
                     defaultValue: "",
                   })}
-                  value={`${recommendation.score}%`}
+                  value={scoresReady ? `${recommendation.score}%` : undefined}
                   to={
                     recommendation.ref_id &&
                     (recommendation.type === "COURSE" ||
@@ -329,6 +348,35 @@ export default function DashboardPage() {
           )}
         </Card>
       </div>
+
+      {data.openings.length > 0 && (
+        <Card>
+          <CardHeader
+            title={t("dashboard.openings")}
+            subtitle={t("dashboard.openingsHint")}
+            action={
+              <Link
+                to="/student/jobs"
+                className="text-sm font-medium text-brand-600 hover:text-brand-700"
+              >
+                {t("nav.jobs")}
+              </Link>
+            }
+          />
+          <DataList>
+            {data.openings.map((opening) => (
+              <DataRow
+                key={opening.id}
+                title={opening.title}
+                meta={[opening.company, opening.place].filter(Boolean).join(" · ")}
+                {...(opening.external_url
+                  ? { href: opening.external_url }
+                  : { to: `/student/jobs/${opening.id}` })}
+              />
+            ))}
+          </DataList>
+        </Card>
+      )}
 
       {/*
         Capital index gets a full-width row of its own. At a third of the grid

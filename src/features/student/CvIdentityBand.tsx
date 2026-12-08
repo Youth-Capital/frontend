@@ -149,7 +149,7 @@ export function CvIdentityBand({ editable = false }: { editable?: boolean } = {}
             )}
           </div>
           <p className="mt-1 text-sm" style={{ color: "var(--band-muted)" }}>
-            {dashboard.data?.target_profession?.name ?? t("dashboard.noTarget")}
+            {dashboard.data?.target_profession?.name ?? dashboard.data?.path?.title}
           </p>
           {uploadError && (
             <p className="mt-1 text-xs" style={{ color: "var(--band-on-accent)" }}>
