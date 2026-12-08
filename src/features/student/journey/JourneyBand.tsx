@@ -23,7 +23,18 @@ interface Stage {
 }
 
 const STAGES: Stage[] = [
-  { key: "discovered", reached: (d) => d.intake_completed || d.stats.profile_completion >= 50 },
+  /*
+   * Finding a direction is the first stage, and a direction is the target
+   * profession — every later stage is measured against it. Without one the
+   * band used to stand on "learning", telling somebody who had not chosen
+   * anything yet that they were already on their way.
+   */
+  {
+    key: "discovered",
+    reached: (d) =>
+      Boolean(d.target_profession) &&
+      (d.intake_completed || d.stats.profile_completion >= 50),
+  },
   { key: "learning", reached: (d) => d.stats.courses_enrolled > 0 },
   { key: "building", reached: (d) => d.stats.courses_completed > 0 || (d.plan?.tasks_done ?? 0) > 0 },
   { key: "verified", reached: (d) => d.stats.skills_verified > 0 || d.stats.tests_passed > 0 },

@@ -376,32 +376,16 @@
   }
 
   /*
-   * The aurora — painted on a fixed pseudo-element, not on the body.
+   * The two layers of the backdrop, named so they can be painted twice.
    *
-   * `background-attachment: fixed` was the obvious way to do this and it is
-   * wrong on a phone: iOS Safari silently treats it as `scroll`. The
-   * gradients are sized in percentages of the element they are painted on, so
-   * on a long page the corner washes would stretch to the full document
-   * height and the middle of every screen would fall back to flat page
-   * colour. The effect would have worked on the machine it was built on and
-   * quietly failed on the device most of these students use.
-   *
-   * A fixed pseudo-element is viewport-sized by definition, so the wash stays
-   * put and stays the same size however long the page is. It paints into the
-   * root stacking context beneath everything, which is exactly what
-   * `backdrop-filter` samples — so the panels still frost it.
-   *
-   * `pointer-events: none` because it covers the viewport and would otherwise
-   * eat every click on the page.
+   * They live here rather than inline below because `.backdrop-cap` paints
+   * the same thing a second time, over the content instead of under it. Two
+   * copies of a five-stop stack would be two things to keep in step, and the
+   * one that fell behind would show as a rectangle of almost-right colour
+   * across the top of every page — which is the bug the cap exists to fix.
    */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-color: var(--color-ink-50);
-    background-image:
+  :root {
+    --backdrop-wash:
       radial-gradient(
         58% 44% at 0% 0%,
         color-mix(in oklab, var(--wash-1) var(--aurora-strength), transparent),
@@ -427,33 +411,8 @@
         color-mix(in oklab, var(--wash-4) var(--aurora-mid), transparent),
         transparent 72%
       );
-  }
 
-  /*
-   * The orbs — the second half of the backdrop.
-   *
-   * The corner washes above give the page its colour; these give the glass
-   * something to frost. A frosted panel over an even field looks like a white
-   * card, because blur has nothing to blur. An edge passing behind the panel
-   * is what the eye reads as "this is in front of something", so the orbs are
-   * deliberately large, soft and few, and they sit where panels will cross
-   * them rather than tidily in the corners.
-   *
-   * Each one is lit: a brighter stop offset inside the circle, the way a ball
-   * takes light from one side. A flat radial of one colour reads as a smudge.
-   *
-   * Fixed, like the washes, so they stay put while content scrolls over them.
-   * One extra painted layer, no filters: `filter: blur()` on a viewport-sized
-   * element costs a full-screen repaint on every scroll on a mid-range phone,
-   * and a gradient is already soft.
-   */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image:
+    --backdrop-orbs:
       /* top left, behind the header and the start of the sidebar */
       radial-gradient(
         circle 24rem at 10% -2%,
@@ -489,6 +448,91 @@
         color-mix(in oklab, var(--orb-4) calc(var(--orb-alpha) - 20%), transparent) 44%,
         transparent 70%
       );
+  }
+
+  /*
+   * The aurora — painted on a fixed pseudo-element, not on the body.
+   *
+   * `background-attachment: fixed` was the obvious way to do this and it is
+   * wrong on a phone: iOS Safari silently treats it as `scroll`. The
+   * gradients are sized in percentages of the element they are painted on, so
+   * on a long page the corner washes would stretch to the full document
+   * height and the middle of every screen would fall back to flat page
+   * colour. The effect would have worked on the machine it was built on and
+   * quietly failed on the device most of these students use.
+   *
+   * A fixed pseudo-element is viewport-sized by definition, so the wash stays
+   * put and stays the same size however long the page is. It paints into the
+   * root stacking context beneath everything, which is exactly what
+   * `backdrop-filter` samples — so the panels still frost it.
+   *
+   * `pointer-events: none` because it covers the viewport and would otherwise
+   * eat every click on the page.
+   */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--color-ink-50);
+    background-image: var(--backdrop-wash);
+  }
+
+  /*
+   * The orbs — the second half of the backdrop.
+   *
+   * The corner washes above give the page its colour; these give the glass
+   * something to frost. A frosted panel over an even field looks like a white
+   * card, because blur has nothing to blur. An edge passing behind the panel
+   * is what the eye reads as "this is in front of something", so the orbs are
+   * deliberately large, soft and few, and they sit where panels will cross
+   * them rather than tidily in the corners.
+   *
+   * Each one is lit: a brighter stop offset inside the circle, the way a ball
+   * takes light from one side. A flat radial of one colour reads as a smudge.
+   *
+   * Fixed, like the washes, so they stay put while content scrolls over them.
+   * One extra painted layer, no filters: `filter: blur()` on a viewport-sized
+   * element costs a full-screen repaint on every scroll on a mid-range phone,
+   * and a gradient is already soft.
+   */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--backdrop-orbs);
+  }
+
+  /*
+   * The cap: the backdrop again, in front of the content, over the strip the
+   * header floats in.
+   *
+   * The bar is sticky 0.75rem down, so the page goes on scrolling through
+   * the 0.75rem above it — headings slid up into that strip and sat there,
+   * sliced, across the top of the screen. Something opaque has to stand in
+   * front of them, and the only thing that can do that without being seen is
+   * the backdrop itself, repainted.
+   *
+   * `inset: 0` rather than a strip with a height of its own: the element
+   * then has exactly the box the two pseudo-elements have, the gradients
+   * land on the same pixels, and `clip-path` keeps only the strip. Sized to
+   * the strip instead, the washes would be squeezed into 12px and the cap
+   * would be a visibly different colour from the page it is covering for.
+   *
+   * z-20 puts it over the content and under the bar (z-30) and the mobile
+   * drawer, which is the whole of its business with anything else.
+   */
+  .backdrop-cap {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    clip-path: inset(0 0 calc(100% - (0.75rem + env(safe-area-inset-top))) 0);
+    background-color: var(--color-ink-50);
+    background-image: var(--backdrop-orbs), var(--backdrop-wash);
   }
 
   /* Native checkboxes, radios, range and progress take the brand instead of

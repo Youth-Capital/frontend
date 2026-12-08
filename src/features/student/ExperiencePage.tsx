@@ -24,7 +24,12 @@ import {
   Spinner,
   Textarea,
 } from "@/shared/ui";
-import type { Experience, Paginated, Skill } from "@/shared/types/api";
+import type {
+  Experience,
+  Paginated,
+  Skill,
+  StudentProfile,
+} from "@/shared/types/api";
 
 const TYPES = [
   "WORK",
@@ -61,6 +66,25 @@ export default function ExperiencePage() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const describeError = useApiError();
+
+  /*
+   * What they told the interview they had.
+   *
+   * The interview asks for the kinds of experience somebody already has and,
+   * until recently, did nothing with the answer — so the page that exists to
+   * record experience showed an empty list to a person who had just said they
+   * had three kinds of it. A claim is not a record and never becomes one on
+   * its own: the capital index counts rows in this table, not checkboxes. So
+   * what the answer buys is the offer below, with the form already on the
+   * right kind.
+   */
+  const profile = useQuery({
+    queryKey: ["me", "profile"],
+    queryFn: async () => {
+      const { data } = await api.get<StudentProfile>("/me/profile/");
+      return data;
+    },
+  });
 
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -148,6 +172,13 @@ export default function ExperiencePage() {
     setOpen(true);
   };
 
+  // Only the kinds with nothing written down yet: once it is recorded, the
+  // offer has been taken and repeating it would be nagging.
+  const recorded = new Set((experiences.data ?? []).map((item) => item.type));
+  const declared = (profile.data?.declared_experience ?? []).filter(
+    (type) => TYPES.includes(type as (typeof TYPES)[number]) && !recorded.has(type),
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -165,6 +196,26 @@ export default function ExperiencePage() {
             </Button>
         }
       />
+
+      {declared.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-ink-600">{t("experience.declared")}</span>
+          {declared.map((type) => (
+            <button
+              key={type}
+              type="button"
+              onClick={() => {
+                setForm({ ...EMPTY, type: type as (typeof TYPES)[number] });
+                setEditingId(null);
+                setOpen(true);
+              }}
+              className="rounded-full border border-ink-300 px-3 py-1.5 text-xs font-medium text-ink-700 hover:border-brand-600 hover:text-brand-700"
+            >
+              {t(`experience.type_${type}`)}
+            </button>
+          ))}
+        </div>
+      )}
 
       {experiences.isLoading && <CardSkeleton rows={4} />}
       {!experiences.isLoading && (experiences.data?.length ?? 0) === 0 && (

@@ -89,6 +89,11 @@ export interface StudentProfile {
   employment_status: string;
   open_to_work: boolean;
   languages: unknown[];
+  /** Answered in the intake interview; written only there. */
+  weekly_hours: string;
+  goals: string[];
+  /** Kinds of experience they said they have, as ExperienceType codes. */
+  declared_experience: string[];
   profile_completion: number;
   onboarding_completed_at: string | null;
   diagnostics_completed_at: string | null;
@@ -846,7 +851,7 @@ export interface CandidateDetail {
   education_status: string | null;
   institution: string;
   study_year: number | null;
-  languages: string[];
+  languages: { code: string; level: string }[];
   target_profession: string | null;
   open_to_work: boolean;
   has_applied: boolean;
@@ -1193,7 +1198,7 @@ export interface FeatureCheck {
 
 /* ------------------------------------------------------------- ai intake */
 
-export type IntakeQuestionKind = "TEXT" | "SINGLE" | "MULTI" | "SKILLS" | "SCALE";
+export type IntakeQuestionKind = "TEXT" | "SINGLE" | "MULTI" | "SKILLS" | "LANGUAGES" | "SCALE";
 
 export interface IntakeChoice {
   value: string;
@@ -1308,6 +1313,10 @@ export interface ExternalVacancy {
   pay: string;
   fit: "FITS" | "CAVEATS";
   note: string;
+  /** `level` is absent when the posting names a language and no level. */
+  languages: { code: string; level?: string }[];
+  /** null: the posting names no language, or the reader was never asked. */
+  languages_met: boolean | null;
   collected_on: string;
 }
 

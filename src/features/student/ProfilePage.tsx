@@ -12,6 +12,9 @@ import {
   Card,
   CardHeader,
   CardSkeleton,
+  DataList,
+  DataRow,
+  EmptyState,
   Input,
   ProgressBar,
   Select,
@@ -89,6 +92,7 @@ export default function ProfilePage() {
           ) : (
             <ProfessionCard profile={profile.data} />
           )}
+          <EducationCard profile={profile.data} />
           <ProgressCard />
           <RecordCard />
         </>
@@ -384,16 +388,90 @@ function ProfessionCard({ profile }: { profile: StudentProfile }) {
           >
             {t("profile.openCareer")}
           </Link>
-          <Button
-            variant="secondary"
-            onClick={() => save.mutate()}
-            loading={save.isPending}
-            disabled={unchanged}
-          >
-            {save.isSuccess && unchanged ? t("profile.saved") : t("profile.changeProfession")}
-          </Button>
+          <div className="flex items-center gap-3">
+            {/* The button is a save, and it was labelled "change
+                profession" — so a greyed-out one read as a refusal to let
+                anybody change it, rather than as nothing to save yet. It
+                now says what it does, and says why it is waiting. */}
+            {unchanged && !save.isSuccess && (
+              <span className="text-xs text-ink-500">
+                {t("profile.professionUnchanged")}
+              </span>
+            )}
+            <Button
+              variant="secondary"
+              onClick={() => save.mutate()}
+              loading={save.isPending}
+              disabled={unchanged}
+            >
+              {save.isSuccess && unchanged ? t("profile.saved") : t("common.save")}
+            </Button>
+          </div>
         </div>
       </div>
+    </Card>
+  );
+}
+
+/* ---------------------------------------------------------------- education */
+
+/**
+ * Where they study — read here, edited in the CV.
+ *
+ * The interview asks for the university and the field of study, and until
+ * recently dropped both: the university reached a column nothing displayed
+ * and the field went nowhere at all. Somebody who had answered those
+ * questions could look at their own profile and find no trace of it, which
+ * is a good reason to stop trusting the rest of the page.
+ *
+ * `institution` on the profile is the fallback, not a second source: accounts
+ * that answered before the interview started writing education rows still
+ * have the column, and it is the same fact.
+ */
+interface EducationRow {
+  id: string;
+  institution: string;
+  degree: string;
+  field_of_study: string;
+  is_current: boolean;
+}
+
+function EducationCard({ profile }: { profile: StudentProfile }) {
+  const { t } = useTranslation();
+
+  const education = useQuery({
+    queryKey: ["me", "education"],
+    queryFn: async () => {
+      const { data } = await api.get<Paginated<EducationRow>>("/me/education/");
+      return data.results;
+    },
+  });
+
+  const rows = education.data ?? [];
+  const fallback = rows.length === 0 ? profile.institution : "";
+
+  return (
+    <Card>
+      <CardHeader title={t("cv.section.education")} />
+
+      {education.isLoading ? (
+        <CardSkeleton rows={2} />
+      ) : rows.length > 0 ? (
+        <DataList>
+          {rows.map((row) => (
+            <DataRow
+              key={row.id}
+              title={row.institution}
+              meta={[row.field_of_study, row.degree].filter(Boolean)}
+              value={row.is_current ? t("profile.studyingNow") : undefined}
+            />
+          ))}
+        </DataList>
+      ) : fallback ? (
+        <p className="text-sm text-ink-700">{fallback}</p>
+      ) : (
+        <EmptyState title={t("profile.educationEmpty")} />
+      )}
     </Card>
   );
 }

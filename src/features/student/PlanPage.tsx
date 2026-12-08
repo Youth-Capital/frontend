@@ -5,11 +5,13 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { api } from "@/shared/api/client";
+import { useAuth } from "@/shared/auth/AuthContext";
 import { useApiError } from "@/shared/hooks/useApiError";
 import { formatDate , resolveTaskTitle } from "@/shared/lib/format";
 import {
   Badge,
   Button,
+  buttonClassName,
   Card,
   CardHeader,
   CardSkeleton,
@@ -41,6 +43,20 @@ export default function PlanPage() {
   const queryClient = useQueryClient();
   const describeError = useApiError();
 
+  /* A plan is computed from the target profession, so without one there
+     is nothing to generate: the server refuses the request and the
+     student finds that out by pressing a button that looked ready. The
+     choice is made on the career page, so that is what the control
+     offers instead. Read from the session, which the career page
+     refreshes whenever the choice changes. */
+  const { user } = useAuth();
+  const target = user?.profile as {
+    target_profession_id?: string | null;
+    custom_profession?: string;
+  } | null;
+  // A profession the learner wrote in gets a plan too.
+  const hasTarget = Boolean(target?.target_profession_id || target?.custom_profession);
+
   const plan = useQuery({
     queryKey: ["plan", "active"],
     queryFn: async () => {
@@ -53,10 +69,6 @@ export default function PlanPage() {
   //: so the control beside the header and the button inside the empty state
   //: cannot disagree about what pressing "generate" is going to do.
   const [periodDays, setPeriodDays] = useState(PERIOD_DEFAULT);
-
-  //: The label carries the length that is selected. It said ninety days
-  //: whatever the control said, and ninety is no longer even a preset.
-  const periodLabel = t("common.days", { count: periodDays });
 
   const generate = useMutation({
     mutationFn: async () => {
@@ -85,6 +97,10 @@ export default function PlanPage() {
 
   const data = plan.data;
 
+  //: The label carries the length that is selected. It said ninety days
+  //: whatever the control said, and ninety is no longer even a preset.
+  const periodLabel = t("common.days", { count: periodDays });
+
   const taskTitle = (task: Task) => resolveTaskTitle(task.title, t);
 
   return (
@@ -94,19 +110,29 @@ export default function PlanPage() {
         subtitle={t("plan.subtitle")}
         action={
           <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
-            <PlanPeriod
-              value={periodDays}
-              onChange={setPeriodDays}
-              disabled={generate.isPending}
-            />
-            <Button
-              variant={data ? "secondary" : "primary"}
-              onClick={() => generate.mutate()}
-              loading={generate.isPending}
-              disabled={!isValidPeriod(periodDays)}
-            >
-              {t(data ? "plan.regenerate" : "plan.generate", { days: periodLabel })}
-            </Button>
+            {hasTarget ? (
+              <>
+                <PlanPeriod
+                  value={periodDays}
+                  onChange={setPeriodDays}
+                  disabled={generate.isPending}
+                />
+                <Button
+                  variant={data ? "secondary" : "primary"}
+                  onClick={() => generate.mutate()}
+                  loading={generate.isPending}
+                  disabled={!isValidPeriod(periodDays)}
+                >
+                  {t(data ? "plan.regenerate" : "plan.generate", {
+                    days: periodLabel,
+                  })}
+                </Button>
+              </>
+            ) : (
+              <Link to="/student/career" className={buttonClassName()}>
+                {t("dashboard.chooseTarget")}
+              </Link>
+            )}
           </div>
         }
       />
@@ -120,15 +146,21 @@ export default function PlanPage() {
       {!data ? (
         <EmptyState
           title={t("plan.noPlan")}
-          description={t("plan.noPlanHint")}
+          description={hasTarget ? t("plan.noPlanHint") : t("dashboard.noTarget")}
           action={
-            <Button
-              onClick={() => generate.mutate()}
-              loading={generate.isPending}
-              disabled={!isValidPeriod(periodDays)}
-            >
-              {t("plan.generate", { days: periodLabel })}
-            </Button>
+            hasTarget ? (
+              <Button
+                onClick={() => generate.mutate()}
+                loading={generate.isPending}
+                disabled={!isValidPeriod(periodDays)}
+              >
+                {t("plan.generate", { days: periodLabel })}
+              </Button>
+            ) : (
+              <Link to="/student/career" className={buttonClassName()}>
+                {t("dashboard.chooseTarget")}
+              </Link>
+            )
           }
         />
       ) : (

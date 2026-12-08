@@ -22,14 +22,20 @@ import type {
   Vacancy,
 } from "@/shared/types/api";
 import { ExternalVacancyCard } from "./ExternalVacancyCard";
+import { matchesFilters, restrictsByPerson } from "./externalListings";
 
-type Tab = "matched" | "all" | "saved" | "external";
+type Tab = "all" | "saved" | "matched";
+
+function languageRank({ languages_met }: ExternalVacancy): number {
+  if (languages_met === null) return 1;
+  return languages_met ? 0 : 2;
+}
 
 export default function JobsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
 
-  const [tab, setTab] = useState<Tab>("matched");
+  const [tab, setTab] = useState<Tab>("all");
   const [search, setSearch] = useState("");
   const [region, setRegion] = useState("");
   const [employmentType, setEmploymentType] = useState("");
@@ -52,6 +58,8 @@ export default function JobsPage() {
       if (region) params.set("region", region);
       if (employmentType) params.set("employment_type", employmentType);
       if (tab === "matched" || minMatch) params.set("min_match", minMatch || "40");
+      // Leaves out jobs that require a language the learner does not speak.
+      if (tab === "matched") params.set("recommended", "true");
       const { data } = await api.get<Paginated<Vacancy>>(
         `/jobs/vacancies/?${params.toString()}`,
       );
@@ -61,12 +69,11 @@ export default function JobsPage() {
   });
 
   /**
-   * Part-time work posted on other boards.
+   * Work posted on other boards, listed under the platform's own vacancies.
    *
-   * A separate list, not mixed into the one above it: nothing here can be
-   * applied to from this platform, there is no match score to sort by, and
-   * the only action is a link away. Putting them in the same list would have
-   * meant cards that look identical and behave differently.
+   * Only on "all": these have no match score to be a best match by, and
+   * nothing here can be saved or applied to. They keep their own card, which
+   * says which site it opens, so a link away does not look like a vacancy.
    */
   const external = useQuery({
     queryKey: ["external-vacancies"],
@@ -76,8 +83,24 @@ export default function JobsPage() {
       );
       return data.results;
     },
-    enabled: tab === "external",
+    enabled: tab === "all",
   });
+
+  /* What is left after the listings that ask for an age or a gender are
+     dropped, and how many that was. The count is shown rather than
+     swallowed: a list that quietly returns fewer rows than the board it
+     came from is a list nobody can check. */
+  const externalAllowed = (external.data ?? []).filter(
+    (vacancy) => !restrictsByPerson(vacancy),
+  );
+  const externalHidden = (external.data?.length ?? 0) - externalAllowed.length;
+  const regionCode = regions.data?.find((item) => item.id === region)?.code ?? "";
+  // A minimum match leaves them out altogether: they are not scored.
+  const externalRows = (tab === "all" && !minMatch ? externalAllowed : [])
+    .filter((vacancy) => matchesFilters(vacancy, { search, regionCode, employmentType }))
+    // Listings whose languages the reader speaks first, the ones they fall
+    // short on last, and the server's order kept within each group.
+    .sort((a, b) => languageRank(a) - languageRank(b));
 
   const saved = useQuery({
     queryKey: ["saved-vacancies"],
@@ -97,7 +120,10 @@ export default function JobsPage() {
           (a, b) => (b.my_match?.score ?? 0) - (a.my_match?.score ?? 0),
         );
 
-  const loading = tab === "saved" ? saved.isLoading : vacancies.isLoading;
+  const loading =
+    tab === "saved"
+      ? saved.isLoading
+      : vacancies.isLoading || (tab === "all" && external.isLoading);
 
   // The panel opens on the best match and follows whatever is picked after
   // that. Showing only the top one meant the breakdown for every other
@@ -121,14 +147,13 @@ export default function JobsPage() {
         active={tab}
         onChange={setTab}
         tabs={[
-          { key: "matched", label: t("jobs.matched") },
           { key: "all", label: t("jobs.catalog") },
           { key: "saved", label: t("jobs.saved") },
-          { key: "external", label: t("jobs.external.tab") },
+          { key: "matched", label: t("jobs.matched") },
         ]}
       />
 
-      {tab !== "saved" && tab !== "external" && (
+      {tab !== "saved" && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Input
             id="job-search"
@@ -142,11 +167,16 @@ export default function JobsPage() {
             onChange={(event) => setRegion(event.target.value)}
           >
             <option value="">{t("jobs.region")}</option>
-            {regions.data?.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
+            {/* The API orders regions by their code, which happens to read
+                alphabetically in Uzbek and arbitrarily in the other two.
+                Six were short enough to scan either way; fourteen are not. */}
+            {[...(regions.data ?? [])]
+              .sort((a, b) => a.name.localeCompare(b.name, i18n.language))
+              .map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
           </Select>
           <Select
             id="job-type"
@@ -175,27 +205,12 @@ export default function JobsPage() {
         </div>
       )}
 
-      {tab === "external" && (
-        <>
-          <p className="text-sm text-ink-600">{t("jobs.external.hint")}</p>
-          {external.isLoading && <CardSkeleton rows={6} />}
-          {!external.isLoading && (external.data?.length ?? 0) === 0 && (
-            <EmptyState title={t("jobs.external.empty")} />
-          )}
-          <div className="grid gap-3 md:grid-cols-2">
-            {external.data?.map((item) => (
-              <ExternalVacancyCard key={item.id} vacancy={item} />
-            ))}
-          </div>
-        </>
-      )}
-
-      {tab !== "external" && loading && <CardSkeleton rows={6} />}
-      {tab !== "external" && !loading && rows.length === 0 && (
+      {loading && <CardSkeleton rows={6} />}
+      {!loading && rows.length === 0 && externalRows.length === 0 && (
         <EmptyState title={t("jobs.empty")} />
       )}
 
-      {tab !== "external" && rows.length > 0 && (
+      {!loading && rows.length > 0 && (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
           <div className="flex flex-col gap-3">
             {rows.map((vacancy) => (
@@ -224,6 +239,19 @@ export default function JobsPage() {
             </div>
           )}
         </div>
+      )}
+
+      {!loading && externalRows.length > 0 && (
+        <div className="grid gap-3 md:grid-cols-2">
+          {externalRows.map((item) => (
+            <ExternalVacancyCard key={item.id} vacancy={item} />
+          ))}
+        </div>
+      )}
+      {!loading && tab === "all" && externalHidden > 0 && (
+        <p className="text-xs text-ink-500">
+          {t("jobs.external.hidden", { count: externalHidden })}
+        </p>
       )}
     </div>
   );

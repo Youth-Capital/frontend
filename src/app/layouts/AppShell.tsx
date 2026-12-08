@@ -100,6 +100,7 @@ export function AppShell({ navItems, portalLabel, accent = "brand" }: Props) {
    * four call sites:
    *
    *   header inset       0.75rem   top-3 / mt-3
+   *   the cap            0.75rem   `.backdrop-cap`, the same strip
    *   header height      3.5rem    h-14
    *   header bottom      4.25rem   where the mobile scrim starts
    *   gap under the bar  1.25rem
@@ -132,6 +133,14 @@ export function AppShell({ navItems, portalLabel, accent = "brand" }: Props) {
   return (
     <div className="flow-root min-h-dvh pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <SkipLink />
+
+      {/* The strip above the bar, painted with the page's own backdrop so
+          nothing shows through it. The bar floats 0.75rem down and the
+          document goes on scrolling through those 0.75rem, so a heading
+          would slide up into the strip and sit there, sliced, across the
+          top of the screen. The rule is in index.css, beside the two
+          layers it repaints. */}
+      <div aria-hidden className="backdrop-cap" />
 
       <header className="glass-bar sticky top-[calc(0.75rem+env(safe-area-inset-top))] z-30 mx-3 mt-3 rounded-(--radius-card) shadow-sm sm:mx-4 lg:mx-6">
         <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-4">

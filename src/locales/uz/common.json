@@ -54,6 +54,7 @@
     "next": "Keyingi",
     "submit": "Yuboriş",
     "retry": "Qayta uriniş",
+    "refresh": "Yangilaş",
     "loading": "Yuklanmoqda…",
     "of": "dan",
     "all": "Barçasi",
@@ -154,13 +155,13 @@
     "course_is_external": "Bu kurs boşqa platformada ötiladi."
   },
   "adminSetup": {
-      "title": "Administrator yaratiş",
-      "subtitle": "Birinçi va yagona administrator hisobi. Login va parolni özingiz tanlaysiz — men ularni körmayman va heç qayerga saqlamayman.",
-      "passwordHint": "Kamida 10 belgi. Boşqa joyda işlatgan parolingizni qöymang.",
-      "repeat": "Parolni takrorlang",
-      "mismatch": "Parollar mos kelmadi",
-      "submit": "Administrator yaratiş",
-      "noToken": "Havola töliq emas: unda sozlaş kaliti yöq. «?token=» dan keyingi qismi bilan birga oçing."
+    "title": "Administrator yaratiş",
+    "subtitle": "Birinçi va yagona administrator hisobi. Login va parolni özingiz tanlaysiz — men ularni körmayman va heç qayerga saqlamayman.",
+    "passwordHint": "Kamida 10 belgi. Boşqa joyda işlatgan parolingizni qöymang.",
+    "repeat": "Parolni takrorlang",
+    "mismatch": "Parollar mos kelmadi",
+    "submit": "Administrator yaratiş",
+    "noToken": "Havola töliq emas: unda sozlaş kaliti yöq. «?token=» dan keyingi qismi bilan birga oçing."
   },
   "auth": {
     "verifyTitle": "Email manzilingizni tasdiqlang",
@@ -276,7 +277,6 @@
     "recommendationsEmpty": "Tavsiyalar uçun profilni töldiring.",
     "planTitle": "90 kunlik reja",
     "planNone": "Faol reja yöq",
-    "planGenerate": "Reja tuziş",
     "daysLeft": "{{count}} kun qoldi",
     "stats": {
       "profileCompletion": "Profil töldirilganligi",
@@ -301,6 +301,8 @@
     "relatedVacancies": "Şu kasb böyiça vakansiyalar",
     "otherProfessions": "Sizga mos boşqa kasblar",
     "selectProfession": "Maqsadli kasbni tanlang",
+    "chooseProfession": "Tanlaş",
+    "changeProfession": "Kasbni özgartiriş",
     "writeIn": "Öz kasbim — yoziş",
     "notInList": "Kasbingiz röyxatda yöqmi? Özingiz yozing",
     "customLabel": "Sizning kasbingiz",
@@ -313,7 +315,6 @@
     "customNoVacancies": "Bunday nomli vakansiyalar hozirça yöq",
     "allCourses": "Barça kurslar",
     "allVacancies": "Barça vakansiyalar",
-    "changeProfession": "Kasbni özgartiriş",
     "level": "Daraja {{current}} / {{required}}",
     "step": {
       "current": "Mavjud könikmalar",
@@ -377,7 +378,6 @@
     "recommendedHint": "Kasbingiz, qiziqişlaringiz va könikmalaringiz asosida tanlandi.",
     "recommendedEmpty": "Hozirça tavsiya yöq",
     "recommendedEmptyHint": "Kasb tanlang — tanlov darhol paydo böladi.",
-    "emptyCatalog": "Kurslar tez orada paydo böladi.",
     "enroll": "Yoziliş",
     "continue": "Davom etiş",
     "review": "Takrorlaş",
@@ -392,6 +392,7 @@
     "skillsYouGain": "Qanday könikma olasiz",
     "certificate": "Yakunda sertifikat",
     "empty": "Filtrga mos kurs topilmadi.",
+    "emptyCatalog": "Kurslar tez orada paydo böladi.",
     "myEmpty": "Siz hali birorta kursga yozilmagansiz.",
     "markComplete": "Bajarildi deb belgilaş",
     "lessonCompleted": "Dars yakunlandi",
@@ -568,6 +569,7 @@
     "tabPassed": "Topşirilgan",
     "tabResults": "Natijalar",
     "emptyTodo": "Barça mavjud testlar topşirilgan.",
+    "emptyNone": "Hozirça testlar yöq.",
     "emptyPassed": "Hozirça topşirilgan test yöq.",
     "emptyResults": "Hozirça natija yöq — ular birinçi topşirişdan keyin paydo böladi.",
     "completed": "Ötildi",
@@ -581,6 +583,7 @@
     "title": "Tajriba",
     "subtitle": "Iş, amaliyot, loyiha va yutuqlar",
     "add": "Tajriba qöşiş",
+    "declared": "Siz aytgan, lekin hali yozilmagan:",
     "type": "Turi",
     "position": "Lavozim / nom",
     "organization": "Taşkilot",
@@ -689,14 +692,15 @@
   },
   "jobs": {
     "external": {
-        "tab": "Boşqa saytlardan",
-        "hint": "Taşqi saytlarda topilgan va qölda tekşirilgan qöşimça iş. Ariza öşa yerda topşiriladi — bosilganda asl e’lon oçiladi.",
-        "empty": "Hozirça heç narsa qöşilmagan",
-        "fit_FITS": "Töğri keladi",
-        "fit_CAVEATS": "Şartlari bor",
-        "openOn": "{{source}} saytida oçiş",
-        "collectedOn": "{{date}} da tekşirilgan"
-  },
+      "fit_FITS": "Töğri keladi",
+      "fit_CAVEATS": "Şartlari bor",
+      "openOn": "{{source}} saytida oçiş",
+      "collectedOn": "{{date}} da tekşirilgan",
+      "hidden": "Jins yoki yoş talabi bölgan e'lonlar yaşirildi: {{count}}",
+      "languages": "Tillar: {{list}}",
+      "languagesMet": "darajangiz mos",
+      "languagesShort": "darajangiz hozirça yetmaydi"
+    },
     "title": "Vakansiyalar",
     "subtitle": "Sizga qançalik mos kelişi böyiça saralangan",
     "catalog": "Barça vakansiyalar",
@@ -747,7 +751,9 @@
     "why_shares_target_skills": "Maqsadli kasbingiz bilan bir xil könikmalar",
     "why_declared_interest": "Siz belgilagan sohada",
     "why_outside_declared_interests": "Siz aytgan sohalardan taşqarida",
-    "why_no_interests_declared": ""
+    "why_no_interests_declared": "",
+    "why_speaks_language": "Siz biladigan til kerak",
+    "why_language_missing": "Röyxatingizda yöq til talab qilinadi"
   },
   "applications": {
     "title": "Arizalar",
@@ -851,6 +857,9 @@
       "weak_topic": "{{skill}} — {{score}}%. Eng katta ösiş imkoniyati şu yerda.",
       "needs_verification": "E'lon qilingan, lekin tasdiqlanmagan: {{skills}}. Test ularga vazn beradi.",
       "profession_readiness": "{{required_total}} majburiy könikmadan {{required_met}} tasi bajarilgan.",
+      "profession_skills_met": "Kerakli könikmalardan sizda bor: {{skills}}.",
+      "profession_skills_partial": "Boşlagansiz: {{skills}} — darajani kötariş kerak.",
+      "profession_interest": "Siz qiziqiş deb belgilagan yönaliş: {{category}}.",
       "matches_interest": "Qiziqişlaringizga mos: {{category}}.",
       "builds_on_skills": "Mavjud könikmalaringizni rivojlantiradi: {{category}}.",
       "closes_skill_gap": "Kasbingiz uçun kerak: {{skills}}.",
@@ -1681,7 +1690,9 @@
       "experience": "Tajribangiz bormi?",
       "experienceHint": "Iş, loyiha, köngilli faoliyat — hammasi hisobga olinadi.",
       "hours": "Haftasiga qança vaqt ajrata olasiz?",
-      "hoursHint": "Reja şunga qarab tuziladi."
+      "hoursHint": "Reja şunga qarab tuziladi.",
+      "languages": "Neçta til bilasiz va qaysilar?",
+      "languagesHint": "Hammasini belgilang va darajasini körsating — vakansiyalar şunga qarab tanlanadi."
     },
     "opt": {
       "school": "Maktab öquvçisiman",
@@ -1722,7 +1733,9 @@
       "hours3to7": "3-7 soat",
       "hours8to15": "8-15 soat",
       "hoursGt15": "15 soatdan köp"
-    }
+    },
+    "languagesCount": "Tanlangan tillar: {{total}}",
+    "languageLevel": "Darajani tanlang"
   },
   "theme": {
     "switchToDark": "Tungi rejimga ötiş",
@@ -1754,7 +1767,8 @@
       "VACANCY_STATS": "Vakansiyalarim qanday?",
       "VERIFY": "Bilimimni qanday tasdiqlayman?",
       "PROFESSIONS": "Qanday kasblar bor?",
-      "COURSES": "Qanday kurslar bor?"
+      "COURSES": "Qanday kurslar bor?",
+      "JOBS": "Menga qanday vakansiyalar mos keladi?"
     },
     "answer": {
       "match.explain": "«{{vacancy}}» vakansiyasi böyiça ballingiz {{overall}}%. Quyida uni taşkil qilgan qismlar.",
@@ -1780,7 +1794,9 @@
       "briefing.student": "Bu savolga hozirça javob bera olmayman — men sizning hisoblangan ma'lumotlaringizni tuşuntiraman. Mana hozirgi holatingiz:",
       "briefing.employer": "Bu savolga hozirça javob bera olmayman. Mana vakansiyalaringiz böyiça holat:",
       "professions.list": "Platformada {{count}} ta kasb bor. Yonida — har biri uçun neçta talab yopilgani.",
-      "courses.list": "Hozir {{count}} ta kurs mavjud. Yonida — qaysi könikmalarni beradi."
+      "courses.list": "Hozir {{count}} ta kurs mavjud. Yonida — qaysi könikmalarni beradi.",
+      "jobs.list": "Sizga {{count}} ta vakansiya mos keladi, eng yaxşisi — {{best}}%. Yonida — har biri böyiça moslik.",
+      "jobs.none": "Hozirça mos vakansiya yöq. Könikma qöşing yoki kasb tanlang — hisob şundan söng işga tuşadi."
     },
     "fact": {
       "readiness": "Tayyorlik, %",
@@ -2123,7 +2139,9 @@
     "subscriptionUnavailable": "Tarif yuklanmadi.",
     "profession": "Maqsad kasb",
     "professionHint": "Reja, tavsiyalar va vakansiyalar şunga qarab tuziladi.",
-    "changeProfession": "Kasbni özgartiriş",
+    "professionUnchanged": "Saqlaş uçun boşqa kasbni tanlang.",
+    "studyingNow": "Hozir öqiyapman",
+    "educationEmpty": "Ma'lumot körsatilmagan. Uni rezyumega qöşiş mumkin.",
     "openCareer": "Karyerani oçiş",
     "progress": "Rivojlaniş",
     "progressHint": "Boşqaruv panelidagi raqamlarning özi.",
@@ -2288,6 +2306,31 @@
           "MIXED": "Hammasidan ozgina"
         }
       }
+    }
+  },
+  "spokenLanguages": {
+    "name": {
+      "uz": "Özbek",
+      "ru": "Rus",
+      "en": "Ingliz",
+      "kaa": "Qoraqalpoq",
+      "tg": "Tojik",
+      "kk": "Qozoq",
+      "tr": "Turk",
+      "de": "Nemis",
+      "fr": "Fransuz",
+      "ko": "Koreys",
+      "zh": "Xitoy",
+      "ar": "Arab"
+    },
+    "level": {
+      "A1": "A1 — boşlovçi",
+      "A2": "A2 — boşlanğiç",
+      "B1": "B1 — örta",
+      "B2": "B2 — örtadan yuqori",
+      "C1": "C1 — erkin",
+      "C2": "C2 — mukammal",
+      "native": "Ona tili"
     }
   }
 }
