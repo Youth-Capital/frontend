@@ -342,7 +342,7 @@ export default function CareerPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             <CoursesCard
               courses={careerPath.data.recommended_courses}
-              emptyTitle={t("courses.empty")}
+              emptyTitle={t("courses.emptyCatalog")}
             />
             <VacanciesCard
               vacancies={careerPath.data.related_vacancies}
@@ -362,7 +362,7 @@ export default function CareerPage() {
               onClick={() => void matches.refetch()}
               loading={matches.isFetching}
             >
-              {t("common.retry")}
+              {t("common.refresh")}
             </Button>
           }
         />
@@ -400,7 +400,10 @@ export default function CareerPage() {
                       setTarget.mutate({ target_profession: match.profession })
                     }
                   >
-                    {t("career.changeProfession")}
+                    {/* There is nothing to change until something has been
+                        chosen, and every card offering to change it read as
+                        if a choice had already been made somewhere. */}
+                    {t(targetId ? "career.changeProfession" : "career.chooseProfession")}
                   </Button>
                 </li>
               ))}

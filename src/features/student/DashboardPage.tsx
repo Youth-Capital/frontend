@@ -13,6 +13,7 @@ import { resolveTaskTitle } from "@/shared/lib/format";
 import { JourneyBand } from "./journey/JourneyBand";
 import {
   Button,
+  buttonClassName,
   Card,
   CardHeader,
   CardSkeleton,
@@ -149,12 +150,25 @@ export default function DashboardPage() {
                 generatePlan.isError ? describeError(generatePlan.error) : undefined
               }
               action={
-                <Button
-                  onClick={() => generatePlan.mutate()}
-                  loading={generatePlan.isPending}
-                >
-                  {t("dashboard.planGenerate")}
-                </Button>
+                /* The same two cases as the plan page: with a profession
+                   the shortcut generates, without one it leads to the
+                   choice that has to come first. The label states the
+                   length this shortcut uses — the plan page is where a
+                   different one is chosen. */
+                data.target_profession ? (
+                  <Button
+                    onClick={() => generatePlan.mutate()}
+                    loading={generatePlan.isPending}
+                  >
+                    {t("plan.generate", {
+                      days: t("common.days", { count: PERIOD_DEFAULT }),
+                    })}
+                  </Button>
+                ) : (
+                  <Link to="/student/career" className={buttonClassName()}>
+                    {t("dashboard.chooseTarget")}
+                  </Link>
+                )
               }
             />
           ) : (

@@ -103,7 +103,16 @@ export default function TestsPage() {
         <TestGrid
           tests={tab === "todo" ? todo : passed}
           open={open}
-          empty={tab === "todo" ? t("tests.emptyTodo") : t("tests.emptyPassed")}
+          /* The text is chosen by tab, and there was no case for a bank
+             with nothing in it — so a student who had never been offered
+             a test was congratulated for passing them all. */
+          empty={
+            todo.length === 0 && passed.length === 0 && finished.length === 0
+              ? t("tests.emptyNone")
+              : tab === "todo"
+                ? t("tests.emptyTodo")
+                : t("tests.emptyPassed")
+          }
         />
       )}
     </div>

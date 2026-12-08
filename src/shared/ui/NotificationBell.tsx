@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { api } from "@/shared/api/client";
@@ -11,6 +12,7 @@ const ROLE_PATH: Record<string, string> = {
 };
 
 export function NotificationBell() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -33,7 +35,11 @@ export function NotificationBell() {
       type="button"
       onClick={() => navigate(ROLE_PATH[user?.role ?? "STUDENT"])}
       className="relative flex h-10 w-10 items-center justify-center rounded-md text-ink-600 hover:bg-ink-100 coarse:h-11 coarse:w-11"
-      aria-label={`Notifications${count ? `: ${count} unread` : ""}`}
+      aria-label={
+        count
+          ? `${t("notifications.title")}: ${t("notifications.unread", { count })}`
+          : t("notifications.title")
+      }
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
         <path

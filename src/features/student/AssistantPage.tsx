@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { api } from "@/shared/api/client";
+import { AssistantChat } from "@/features/assistant/AssistantChat";
 import { scoreTone } from "@/shared/lib/format";
 import {
   Badge,
@@ -109,10 +110,20 @@ export default function AssistantPage() {
               onClick={() => refresh.mutate()}
               loading={refresh.isPending}
             >
-              {t("common.retry")}
+              {t("common.refresh")}
             </Button>
         }
       />
+
+      {/* The page is named after the assistant and had no way to speak to
+          it: the conversation lived behind the floating button, which is the
+          way in from every *other* screen. It goes first and full width,
+          because it is what this page is for — everything below is the same
+          assistant's answers, prepared before the question. */}
+      <Card>
+        <CardHeader title={t("chat.ask")} subtitle={t("chat.subtitle")} />
+        <AssistantChat showHistory />
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

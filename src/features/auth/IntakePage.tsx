@@ -7,7 +7,7 @@ import { api } from "@/shared/api/client";
 import { useApiError } from "@/shared/hooks/useApiError";
 import { LanguageSwitcher } from "@/shared/ui/LanguageSwitcher";
 import { ThemeSwitcher } from "@/shared/ui/ThemeSwitcher";
-import { Button, FullPageSpinner, Input, Textarea } from "@/shared/ui";
+import { Button, FullPageSpinner, Input, Select, Textarea } from "@/shared/ui";
 import type { IntakeState, IntakeQuestion, SkillOption } from "@/shared/types/api";
 import { Logo, LogoMark } from "@/shared/ui/Logo";
 
@@ -217,6 +217,8 @@ function AnswerControl({
       return <MultiAnswer question={question} busy={busy} onAnswer={onAnswer} onSkip={onSkip} />;
     case "SKILLS":
       return <SkillsAnswer busy={busy} onAnswer={onAnswer} onSkip={onSkip} />;
+    case "LANGUAGES":
+      return <LanguagesAnswer question={question} busy={busy} onAnswer={onAnswer} />;
     default:
       return null;
   }
@@ -329,6 +331,100 @@ function MultiAnswer({
             {t("intake.skip")}
           </Button>
         )}
+      </div>
+    </div>
+  );
+}
+
+const LANGUAGE_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2", "native"];
+
+/**
+ * Which languages, and how well. The count the question asks for is the length
+ * of the list, so it is shown rather than typed in separately.
+ */
+function LanguagesAnswer({
+  question,
+  busy,
+  onAnswer,
+}: {
+  question: IntakeQuestion;
+  busy: boolean;
+  onAnswer: (value: unknown) => void;
+}) {
+  const { t } = useTranslation();
+  const [picked, setPicked] = useState<{ code: string; level: string }[]>([]);
+
+  const toggle = (code: string) =>
+    setPicked((current) =>
+      current.some((item) => item.code === code)
+        ? current.filter((item) => item.code !== code)
+        : [...current, { code, level: "" }],
+    );
+
+  // No level is preselected: a default would be sent by everybody who did not
+  // look at it, and vacancies are matched on the level.
+  const ready = picked.length > 0 && picked.every((item) => item.level);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div role="group" aria-label={t(question.label_key)} className="flex flex-wrap gap-2">
+        {question.choices.map((choice) => {
+          const on = picked.some((item) => item.code === choice.value);
+          return (
+            <button
+              key={choice.value}
+              type="button"
+              aria-pressed={on}
+              onClick={() => toggle(choice.value)}
+              className={
+                on
+                  ? "min-h-11 rounded-(--radius-control) border-2 border-brand-600 bg-brand-50 px-4 py-2.5 text-sm font-semibold text-brand-700"
+                  : "min-h-11 rounded-(--radius-control) border border-ink-300 bg-surface px-4 py-2.5 text-sm text-ink-800 hover:border-brand-600"
+              }
+            >
+              {t(choice.label_key)}
+            </button>
+          );
+        })}
+      </div>
+
+      <p aria-live="polite" className="text-sm font-medium text-ink-800">
+        {t("intake.languagesCount", { total: picked.length })}
+      </p>
+
+      {picked.length > 0 && (
+        <ul className="card grid gap-3 p-4 sm:grid-cols-2">
+          {picked.map((item) => (
+            <li key={item.code}>
+              <Select
+                id={`language-level-${item.code}`}
+                label={t(`spokenLanguages.name.${item.code}`)}
+                value={item.level}
+                onChange={(event) => {
+                  const level = event.target.value;
+                  setPicked((current) =>
+                    current.map((row) => (row.code === item.code ? { ...row, level } : row)),
+                  );
+                }}
+              >
+                <option value="" disabled>
+                  {t("intake.languageLevel")}
+                </option>
+                {LANGUAGE_LEVELS.map((level) => (
+                  <option key={level} value={level}>
+                    {t(`spokenLanguages.level.${level}`)}
+                  </option>
+                ))}
+              </Select>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div>
+        <Button onClick={() => onAnswer(picked)} disabled={busy || !ready}>
+          {t("intake.send")}
+        </Button>
       </div>
     </div>
   );

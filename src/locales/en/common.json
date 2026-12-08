@@ -54,6 +54,7 @@
     "next": "Next",
     "submit": "Submit",
     "retry": "Retry",
+    "refresh": "Refresh",
     "loading": "Loading…",
     "of": "of",
     "all": "All",
@@ -154,13 +155,13 @@
     "course_is_external": "This course is taken on another platform."
   },
   "adminSetup": {
-      "title": "Create an administrator",
-      "subtitle": "The first and only administrator account. Choose the address and password yourself — they are not seen or stored anywhere else.",
-      "passwordHint": "At least 10 characters. Do not reuse a password you have used elsewhere.",
-      "repeat": "Repeat the password",
-      "mismatch": "The passwords do not match",
-      "submit": "Create administrator",
-      "noToken": "The link is incomplete: it carries no setup key. Open it in full, including the part after “?token=”."
+    "title": "Create an administrator",
+    "subtitle": "The first and only administrator account. Choose the address and password yourself — they are not seen or stored anywhere else.",
+    "passwordHint": "At least 10 characters. Do not reuse a password you have used elsewhere.",
+    "repeat": "Repeat the password",
+    "mismatch": "The passwords do not match",
+    "submit": "Create administrator",
+    "noToken": "The link is incomplete: it carries no setup key. Open it in full, including the part after “?token=”."
   },
   "auth": {
     "verifyTitle": "Verify your email",
@@ -276,7 +277,6 @@
     "recommendationsEmpty": "Complete your profile to get recommendations.",
     "planTitle": "90-day plan",
     "planNone": "You have no active plan",
-    "planGenerate": "Generate my plan",
     "daysLeft": "{{count}} days left",
     "stats": {
       "profileCompletion": "Profile completion",
@@ -301,6 +301,8 @@
     "relatedVacancies": "Vacancies for this profession",
     "otherProfessions": "Other professions that fit you",
     "selectProfession": "Select a target profession",
+    "chooseProfession": "Choose",
+    "changeProfession": "Change profession",
     "writeIn": "My own profession — write it in",
     "notInList": "Profession not listed? Write your own",
     "customLabel": "Your profession",
@@ -313,7 +315,6 @@
     "customNoVacancies": "No vacancies with this title yet",
     "allCourses": "All courses",
     "allVacancies": "All vacancies",
-    "changeProfession": "Change profession",
     "level": "Level {{current}} / {{required}}",
     "step": {
       "current": "Current skills",
@@ -377,7 +378,6 @@
     "recommendedHint": "Chosen from your profession, interests and skills.",
     "recommendedEmpty": "Nothing to recommend yet",
     "recommendedEmptyHint": "Choose a profession and the selection appears right away.",
-    "emptyCatalog": "Courses are coming soon.",
     "enroll": "Enrol",
     "continue": "Continue",
     "review": "Review",
@@ -392,6 +392,7 @@
     "skillsYouGain": "Skills you gain",
     "certificate": "Certificate on completion",
     "empty": "No courses match your filters.",
+    "emptyCatalog": "Courses are coming soon.",
     "myEmpty": "You are not enrolled in any course yet.",
     "markComplete": "Mark as complete",
     "lessonCompleted": "Lesson completed",
@@ -568,6 +569,7 @@
     "tabPassed": "Passed",
     "tabResults": "Results",
     "emptyTodo": "Every available test is passed.",
+    "emptyNone": "No tests yet.",
     "emptyPassed": "No passed tests yet.",
     "emptyResults": "No results yet — they appear after your first submission.",
     "completed": "Completed",
@@ -581,6 +583,7 @@
     "title": "Experience",
     "subtitle": "Work, internships, projects and achievements",
     "add": "Add experience",
+    "declared": "You mentioned these, but have not written them down:",
     "type": "Type",
     "position": "Title",
     "organization": "Organisation",
@@ -689,14 +692,15 @@
   },
   "jobs": {
     "external": {
-        "tab": "From other boards",
-        "hint": "Part-time work found on outside sites and checked by hand. You apply there — opening a card takes you to the original listing.",
-        "empty": "Nothing has been added yet",
-        "fit_FITS": "Fits",
-        "fit_CAVEATS": "With caveats",
-        "openOn": "Open on {{source}}",
-        "collectedOn": "Checked {{date}}"
-  },
+      "fit_FITS": "Fits",
+      "fit_CAVEATS": "With caveats",
+      "openOn": "Open on {{source}}",
+      "collectedOn": "Checked {{date}}",
+      "hidden": "Listings hidden for gender or age requirements: {{count}}",
+      "languages": "Languages: {{list}}",
+      "languagesMet": "your level is enough",
+      "languagesShort": "your level is not there yet"
+    },
     "title": "Jobs",
     "subtitle": "Vacancies ranked by how well they actually fit you",
     "catalog": "All vacancies",
@@ -747,7 +751,9 @@
     "why_shares_target_skills": "Same skills as your target profession",
     "why_declared_interest": "In a field you said interests you",
     "why_outside_declared_interests": "Outside the fields you named",
-    "why_no_interests_declared": ""
+    "why_no_interests_declared": "",
+    "why_speaks_language": "Asks for a language you speak",
+    "why_language_missing": "Needs a language that is not on your list"
   },
   "applications": {
     "title": "Applications",
@@ -851,6 +857,9 @@
       "weak_topic": "{{skill}} is at {{score}}% — the biggest single gain available to you.",
       "needs_verification": "These are declared but unverified: {{skills}}. A test would make them count.",
       "profession_readiness": "{{required_met}} of {{required_total}} required skills met.",
+      "profession_skills_met": "You already have: {{skills}}.",
+      "profession_skills_partial": "Already started: {{skills}} — the level needs raising.",
+      "profession_interest": "In a field you said interests you: {{category}}.",
       "matches_interest": "Matches your interests: {{category}}.",
       "builds_on_skills": "Builds on what you already know: {{category}}.",
       "closes_skill_gap": "Needed for your profession: {{skills}}.",
@@ -1681,7 +1690,9 @@
       "experience": "Any experience?",
       "experienceHint": "Work, projects, volunteering — all of it counts.",
       "hours": "How much time can you give per week?",
-      "hoursHint": "The plan is built around this."
+      "hoursHint": "The plan is built around this.",
+      "languages": "How many languages do you speak, and which?",
+      "languagesHint": "Pick them all and set your level — vacancies are matched on these."
     },
     "opt": {
       "school": "School student",
@@ -1722,7 +1733,9 @@
       "hours3to7": "3-7 hours",
       "hours8to15": "8-15 hours",
       "hoursGt15": "Over 15 hours"
-    }
+    },
+    "languagesCount": "Languages selected: {{total}}",
+    "languageLevel": "Choose a level"
   },
   "theme": {
     "switchToDark": "Switch to dark theme",
@@ -1754,7 +1767,8 @@
       "VACANCY_STATS": "How are my vacancies doing?",
       "VERIFY": "How do I prove what I know?",
       "PROFESSIONS": "What professions are there?",
-      "COURSES": "What courses are there?"
+      "COURSES": "What courses are there?",
+      "JOBS": "Which vacancies suit me?"
     },
     "answer": {
       "match.explain": "For “{{vacancy}}” your score is {{overall}}%. The parts it is built from are below.",
@@ -1780,7 +1794,9 @@
       "briefing.student": "I can't answer that yet — I explain your computed data. Here is where you stand:",
       "briefing.employer": "I can't answer that yet. Here is how your vacancies are doing:",
       "professions.list": "The platform has {{count}} professions. Beside each: how many of its requirements you already meet.",
-      "courses.list": "{{count}} courses are available. Beside each: the skills it teaches."
+      "courses.list": "{{count}} courses are available. Beside each: the skills it teaches.",
+      "jobs.list": "{{count}} vacancies fit you, the best at {{best}}%. The match for each is beside it.",
+      "jobs.none": "No vacancies match you yet. Add skills or choose a profession, and the matching will run."
     },
     "fact": {
       "readiness": "Readiness, %",
@@ -2123,7 +2139,9 @@
     "subscriptionUnavailable": "The plan didn't load.",
     "profession": "Target profession",
     "professionHint": "Your plan, recommendations and vacancy matches are built from it.",
-    "changeProfession": "Change profession",
+    "professionUnchanged": "Pick a different profession to save.",
+    "studyingNow": "Studying now",
+    "educationEmpty": "No education listed. You can add it in your CV.",
     "openCareer": "Open career",
     "progress": "Progress",
     "progressHint": "The same figures as your dashboard.",
@@ -2288,6 +2306,31 @@
           "MIXED": "A bit of everything"
         }
       }
+    }
+  },
+  "spokenLanguages": {
+    "name": {
+      "uz": "Uzbek",
+      "ru": "Russian",
+      "en": "English",
+      "kaa": "Karakalpak",
+      "tg": "Tajik",
+      "kk": "Kazakh",
+      "tr": "Turkish",
+      "de": "German",
+      "fr": "French",
+      "ko": "Korean",
+      "zh": "Chinese",
+      "ar": "Arabic"
+    },
+    "level": {
+      "A1": "A1 — beginner",
+      "A2": "A2 — elementary",
+      "B1": "B1 — intermediate",
+      "B2": "B2 — upper-intermediate",
+      "C1": "C1 — advanced",
+      "C2": "C2 — proficient",
+      "native": "Native"
     }
   }
 }

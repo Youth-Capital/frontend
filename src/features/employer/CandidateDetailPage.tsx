@@ -279,7 +279,15 @@ export default function CandidateDetailPage() {
           />
           <Fact
             label={t("employer.factLanguages")}
-            value={person.languages?.join(", ")}
+            value={person.languages
+              ?.map(
+                ({ code, level }) =>
+                  `${t(`spokenLanguages.name.${code}`, { defaultValue: code })} (${t(
+                    `spokenLanguages.level.${level}`,
+                    { defaultValue: level },
+                  )})`,
+              )
+              .join(", ")}
           />
         </dl>
       </Card>

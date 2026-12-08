@@ -23,6 +23,12 @@ export function ExternalVacancyCard({ vacancy }: { vacancy: ExternalVacancy }) {
   const meta = [vacancy.company, vacancy.city].filter(Boolean).join(" · ");
   const terms = [vacancy.schedule, vacancy.pay].filter(Boolean).join(" · ");
 
+  const languages = vacancy.languages
+    .map(({ code, level }) =>
+      [t(`spokenLanguages.name.${code}`), level].filter(Boolean).join(" "),
+    )
+    .join(", ");
+
   return (
     <a
       href={vacancy.external_url}
@@ -42,6 +48,17 @@ export function ExternalVacancyCard({ vacancy }: { vacancy: ExternalVacancy }) {
 
       {terms && <p className="text-sm text-ink-700">{terms}</p>}
       {vacancy.note && <p className="text-sm text-ink-600">{vacancy.note}</p>}
+      {vacancy.languages.length > 0 && (
+        <p className="text-sm text-ink-700">
+          {t("jobs.external.languages", { list: languages })}
+          {vacancy.languages_met !== null && (
+            <span className={vacancy.languages_met ? "text-success" : "text-danger"}>
+              {" · "}
+              {t(vacancy.languages_met ? "jobs.external.languagesMet" : "jobs.external.languagesShort")}
+            </span>
+          )}
+        </p>
+      )}
 
       <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-ink-500">
