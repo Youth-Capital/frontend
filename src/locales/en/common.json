@@ -357,9 +357,15 @@
   },
   "courses": {
     "title": "Courses",
-    "subtitle": "Learn what your target profession actually requires",
-    "catalog": "Catalogue",
+    "subtitle": "The whole catalogue, and a selection for your goals",
+    "catalog": "All courses",
     "myCourses": "My courses",
+    "forYou": "For you",
+    "recommended": "Recommended for you",
+    "recommendedHint": "Chosen from your profession, interests and skills.",
+    "recommendedEmpty": "Nothing to recommend yet",
+    "recommendedEmptyHint": "Choose a profession and the selection appears right away.",
+    "emptyCatalog": "Courses are coming soon.",
     "enroll": "Enrol",
     "continue": "Continue",
     "review": "Review",
@@ -822,7 +828,9 @@
       "weak_topic": "{{skill}} is at {{score}}% — the biggest single gain available to you.",
       "needs_verification": "These are declared but unverified: {{skills}}. A test would make them count.",
       "profession_readiness": "{{required_met}} of {{required_total}} required skills met.",
-      "closes_skill_gap": "Covers {{skills}} for {{profession}}.",
+      "matches_interest": "Matches your interests: {{category}}.",
+      "builds_on_skills": "Builds on what you already know: {{category}}.",
+      "closes_skill_gap": "Needed for your profession: {{skills}}.",
       "match_score": "Matched: {{matched}}. Missing: {{missing}}."
     },
     "disclaimer": "Recommendations are generated from your own profile data. They are suggestions, not decisions — for medical, legal or financial matters, talk to a qualified specialist."

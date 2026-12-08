@@ -357,9 +357,15 @@
   },
   "courses": {
     "title": "Kurslar",
-    "subtitle": "Maqsadli kasbingiz talab qiladigan narsani örganing",
-    "catalog": "Katalog",
+    "subtitle": "Butun katalog va maqsadlaringizga mos tanlov",
+    "catalog": "Barça kurslar",
     "myCourses": "Mening kurslarim",
+    "forYou": "Siz uçun",
+    "recommended": "Sizga tavsiya etamiz",
+    "recommendedHint": "Kasbingiz, qiziqişlaringiz va könikmalaringiz asosida tanlandi.",
+    "recommendedEmpty": "Hozirça tavsiya yöq",
+    "recommendedEmptyHint": "Kasb tanlang — tanlov darhol paydo böladi.",
+    "emptyCatalog": "Kurslar tez orada paydo böladi.",
     "enroll": "Yoziliş",
     "continue": "Davom etiş",
     "review": "Takrorlaş",
@@ -822,7 +828,9 @@
       "weak_topic": "{{skill}} — {{score}}%. Eng katta ösiş imkoniyati şu yerda.",
       "needs_verification": "E'lon qilingan, lekin tasdiqlanmagan: {{skills}}. Test ularga vazn beradi.",
       "profession_readiness": "{{required_total}} majburiy könikmadan {{required_met}} tasi bajarilgan.",
-      "closes_skill_gap": "«{{profession}}» uçun {{skills}} ni yopadi.",
+      "matches_interest": "Qiziqişlaringizga mos: {{category}}.",
+      "builds_on_skills": "Mavjud könikmalaringizni rivojlantiradi: {{category}}.",
+      "closes_skill_gap": "Kasbingiz uçun kerak: {{skills}}.",
       "match_score": "Mos keldi: {{matched}}. Yetişmaydi: {{missing}}."
     },
     "disclaimer": "Tavsiyalar profil ma'lumotlaringiz asosida tuziladi. Bu qaror emas, taklif — tibbiy, huquqiy va moliyaviy masalalarda malakali mutaxassisga murojaat qiling."

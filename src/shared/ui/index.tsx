@@ -1089,7 +1089,7 @@ export function Tabs<T extends string>({
 }) {
   return (
     <div
-      className="flex gap-1 overflow-x-auto border-b border-ink-200"
+      className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-ink-200"
       role="tablist"
     >
       {tabs.map((tab) => (
@@ -1099,7 +1099,7 @@ export function Tabs<T extends string>({
           aria-selected={active === tab.key}
           onClick={() => onChange(tab.key)}
           className={clsx(
-            "-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition-colors coarse:py-3",
+            "whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition-colors coarse:py-3",
             active === tab.key
               ? "border-brand-600 text-brand-700"
               : "border-transparent text-ink-500 hover:border-ink-300 hover:text-ink-700",

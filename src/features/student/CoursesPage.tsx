@@ -5,7 +5,9 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { api } from "@/shared/api/client";
+import { useApiError } from "@/shared/hooks/useApiError";
 import {
+  buttonClassName,
   Card,
   CardSkeleton,
   EmptyState,
@@ -16,25 +18,41 @@ import {
 } from "@/shared/ui";
 import type { Course, Enrollment, Paginated } from "@/shared/types/api";
 
-type Tab = "catalog" | "mine";
+type Tab = "catalog" | "forYou";
+
+interface RecommendedCourse {
+  course: Course;
+  reason_code: string;
+  reason_data: Record<string, unknown>;
+}
+
+/** Every page of the catalogue: "all courses" has to mean all of them. */
+async function fetchCatalogue(search: string, level: string): Promise<Course[]> {
+  const all: Course[] = [];
+  for (let page = 1; ; page += 1) {
+    const params = new URLSearchParams({
+      page: String(page),
+      page_size: "100",
+      ordering: "-published_at",
+    });
+    if (search) params.set("search", search);
+    if (level) params.set("level", level);
+    const { data } = await api.get<Paginated<Course>>(`/learning/courses/?${params}`);
+    all.push(...data.results);
+    if (!data.next) return all;
+  }
+}
 
 export default function CoursesPage() {
   const { t } = useTranslation();
+  const describeError = useApiError();
   const [tab, setTab] = useState<Tab>("catalog");
   const [search, setSearch] = useState("");
   const [level, setLevel] = useState("");
 
   const courses = useQuery({
     queryKey: ["courses", search, level],
-    queryFn: async () => {
-      const params = new URLSearchParams({ page_size: "50" });
-      if (search) params.set("search", search);
-      if (level) params.set("level", level);
-      const { data } = await api.get<Paginated<Course>>(
-        `/learning/courses/?${params.toString()}`,
-      );
-      return data.results;
-    },
+    queryFn: () => fetchCatalogue(search, level),
     enabled: tab === "catalog",
   });
 
@@ -46,6 +64,20 @@ export default function CoursesPage() {
       );
       return data.results;
     },
+    enabled: tab === "forYou",
+  });
+
+  const recommended = useQuery({
+    queryKey: ["courses", "recommended"],
+    queryFn: async () => {
+      const { data } = await api.get<RecommendedCourse[]>(
+        "/learning/courses/recommended/",
+      );
+      return data;
+    },
+    // A profession changed a moment ago has to show here at once.
+    staleTime: 0,
+    enabled: tab === "forYou",
   });
 
   return (
@@ -60,11 +92,7 @@ export default function CoursesPage() {
         onChange={setTab}
         tabs={[
           { key: "catalog", label: t("courses.catalog") },
-          {
-            key: "mine",
-            label: t("courses.myCourses"),
-            count: enrollments.data?.length ?? 0,
-          },
+          { key: "forYou", label: t("courses.forYou") },
         ]}
       />
 
@@ -93,7 +121,13 @@ export default function CoursesPage() {
 
           {courses.isLoading && <CardSkeleton rows={4} />}
           {!courses.isLoading && (courses.data?.length ?? 0) === 0 && (
-            <EmptyState title={t("courses.empty")} />
+            /* Two different facts, and only one of them is the student's to
+               undo. A filter that matched nothing is theirs; a catalogue
+               with nothing in it is not, and telling them to widen filters
+               they never set sends them looking for a mistake of their own. */
+            <EmptyState
+              title={search || level ? t("courses.empty") : t("courses.emptyCatalog")}
+            />
           )}
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -104,22 +138,67 @@ export default function CoursesPage() {
         </>
       )}
 
-      {tab === "mine" && (
+      {tab === "forYou" && (
         <>
-          {enrollments.isLoading && <CardSkeleton rows={4} />}
-          {!enrollments.isLoading && (enrollments.data?.length ?? 0) === 0 && (
-            <EmptyState title={t("courses.myEmpty")} />
+          {/* Courses already under way come first: the next step in one of
+              them is a better suggestion than anything new. */}
+          {(enrollments.data?.length ?? 0) > 0 && (
+            <section className="flex flex-col gap-4">
+              <h2 className="text-lg font-semibold text-ink-900">
+                {t("courses.myCourses")}
+              </h2>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {enrollments.data?.map((enrollment) => (
+                  <CourseCard
+                    key={enrollment.id}
+                    course={enrollment.course_detail}
+                    progress={enrollment.progress}
+                    status={enrollment.status}
+                  />
+                ))}
+              </div>
+            </section>
           )}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {enrollments.data?.map((enrollment) => (
-              <CourseCard
-                key={enrollment.id}
-                course={enrollment.course_detail}
-                progress={enrollment.progress}
-                status={enrollment.status}
+
+          <section className="flex flex-col gap-4">
+            <div>
+              <h2 className="text-lg font-semibold text-ink-900">
+                {t("courses.recommended")}
+              </h2>
+              <p className="mt-1 text-sm text-ink-500">{t("courses.recommendedHint")}</p>
+            </div>
+
+            {recommended.isLoading && <CardSkeleton rows={4} />}
+            {recommended.isError && (
+              <EmptyState title={describeError(recommended.error)} />
+            )}
+            {recommended.data?.length === 0 && (
+              <EmptyState
+                title={t("courses.recommendedEmpty")}
+                description={t("courses.recommendedEmptyHint")}
+                action={
+                  <Link to="/student/career" className={buttonClassName()}>
+                    {t("dashboard.chooseTarget")}
+                  </Link>
+                }
               />
-            ))}
-          </div>
+            )}
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {recommended.data?.map(({ course, reason_code, reason_data }) => (
+                <CourseCard
+                  key={course.id}
+                  course={course}
+                  reason={t(`assistant.note.${reason_code}`, {
+                    ...reason_data,
+                    skills: Array.isArray(reason_data.skills)
+                      ? reason_data.skills.slice(0, 3).join(", ")
+                      : "",
+                    defaultValue: "",
+                  })}
+                />
+              ))}
+            </div>
+          </section>
         </>
       )}
     </div>
@@ -130,8 +209,11 @@ function CourseCard({
   course,
   progress,
   status,
+  reason,
 }: {
   course: Course;
+  /** Why it was picked for this learner; stands in for the list of skills. */
+  reason?: string;
   progress?: number;
   status?: string;
 }) {
@@ -177,7 +259,9 @@ function CourseCard({
           {course.summary}
         </p>
 
-        {course.skills.length > 0 && (
+        {reason && <p className="mt-2 text-sm text-brand-700">{reason}</p>}
+
+        {!reason && course.skills.length > 0 && (
           <p className="mt-2 truncate text-xs text-ink-500">
             {course.skills.map((skill) => skill.name).join(" · ")}
           </p>
