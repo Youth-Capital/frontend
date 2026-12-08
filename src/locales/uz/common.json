@@ -90,7 +90,6 @@
     "vacancy_closed": "Vakansiya arizalarni qabul qilmayapti.",
     "screening_required": "Avval majburiy skrining testini toping.",
     "no_target_profession": "Avval maqsadli kasbni tanlang.",
-    "custom_profession_no_plan": "Reja hozirça faqat röyxatdagi kasb uçun tuziladi. «Karyera» bölimida yaqin kasbni tanlang.",
     "attempts_exhausted": "Bu test böyiça urinişlar tugadi.",
     "not_enrolled": "Darsni oçiş uçun kursga yoziling.",
     "consent_required": "Rozilik talab qilinadi.",
@@ -307,7 +306,8 @@
     "customLabel": "Sizning kasbingiz",
     "customPlaceholder": "Masalan, terapevt şifokor",
     "customInvalid": "Kasb nomini sözlar bilan yozing",
-    "customNote": "Quyida nomida «{{profession}}» bor kurslar va vakansiyalar. Yetişmayotgan könikmalar va reja hozirça faqat röyxatdagi kasblar uçun hisoblanadi.",
+    "customNote": "Quyida nomida «{{profession}}» bor kurslar va vakansiyalar. Bu kasb röyxatimizda yöq, şuning uçun aniq tayyorlik darajasini hisoblamaymiz, lekin reja tuziş mumkin.",
+    "makePlan": "Reja tuziş",
     "customCourses": "Kasb böyiça kurslar",
     "customNoCourses": "Bunday nomli kurslar hozirça yöq",
     "customNoVacancies": "Bunday nomli vakansiyalar hozirça yöq",
@@ -792,13 +792,17 @@
     "openLinked": "Oçiş",
     "reviews": "Reja tarixi",
     "milestone": {
-      "foundation": "1-oy — poydevor",
-      "build": "2-oy — amaliyot",
-      "prove": "3-oy — isbotlaş"
+      "foundation": "1-bosqiç — poydevor",
+      "build": "2-bosqiç — amaliyot",
+      "prove": "3-bosqiç — isbotlaş"
     },
     "task": {
       "complete_profile": "Profilni töldiriş",
       "build_portfolio_project": "Portfolio uçun loyiha qiliş",
+      "study_profession": "«{{profession}}» kasbi uçun nima kerakligini biliş",
+      "talk_to_specialist": "Mutaxassis bilan suhbatlaşiş",
+      "try_profession": "Özingizni sinab köring: {{profession}}",
+      "find_place": "Vakansiya yoki stajirovka topiş",
       "learn_skill": "{{skill}} ni özlaştiriş"
     },
     "type": {
@@ -816,6 +820,13 @@
     },
     "desc": {
       "close_gap": "{{skill}} böyiça böşliqni yopadi.",
+      "study_profession": "5 ta vakansiya yoki kasb tavsifini köring va qaysi bilim, hujjat va könikmalar köp söralişini yozib oling.",
+      "talk_to_specialist": "Iş kuni qanday ötişini, qayerda öqiş yaxşiligini va nimadan boşlaşni sörang.",
+      "try_profession": "Kiçik loyiha, volontyorlik yoki mutaxassis yonida bir kun. Keyin buni tajribangizga qöşing.",
+      "find_place": "Rezyumeni yangilang va kamida bitta taklifga ariza yuboring.",
+      "about_profession": "«{{profession}}» kasbi böyiça kurs.",
+      "asked_in_vacancies": "Kasbingiz böyiça vakansiyalarda şu könikma söraladi.",
+      "any_profession": "Har qanday kasbda kerak böladi.",
       "reach_level": "{{skill}} böyiça {{level}}-darajaga çiqing.",
       "portfolio": "Örganganingizni qöllang va portfolioga qöşing."
     },
@@ -1755,7 +1766,7 @@
       "knowledge.explain": "Bilim balli test va kurs natijalaridan hisoblanadi. Quyida yönalişlar böyiça holat.",
       "gap.explain": "«{{profession}}» kasbiga tayyorlik {{readiness}}%. Quyida nima bor va nima yetişmayapti.",
       "gap.no_target": "Avval maqsadli kasbni tanlang — şundan keyin nima yetişmayotganini aniq körsataman.",
-      "gap.custom_target": "Siz «{{profession}}» kasbini maqsad qilgansiz. U bizning röyxatda yöq, şuning uçun könikmalarni aniq tahlil qila olmayman. «Karyera» bölimida yaqin kasbni tanlang — nima yetişmayotganini körsataman.",
+      "gap.custom_target": "Siz «{{profession}}» kasbini maqsad qilgansiz. U bizning röyxatda yöq, şuning uçun könikmalarni aniq tahlil qila olmayman. Lekin reja tuziş mumkin: «Mening rejam» bölimini oçing — u yerda kurslar, könikmalar va amaliy qadamlar böladi.",
       "next.tasks": "Bugun uçun rejadagi vazifalar:",
       "next.no_plan": "Hali reja yöq. Uni yaratsak, har kuni aniq qadamlar böladi.",
       "progress.summary": "Hozirgi holat: könikmalar, tasdiqlanganlari va tugatilgan kurslar.",

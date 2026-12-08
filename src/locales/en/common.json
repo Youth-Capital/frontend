@@ -90,7 +90,6 @@
     "vacancy_closed": "This vacancy is no longer accepting applications.",
     "screening_required": "Complete the required screening test first.",
     "no_target_profession": "Choose a target profession first.",
-    "custom_profession_no_plan": "A plan can only be built for a profession on the list for now. Choose a close one in Career.",
     "attempts_exhausted": "No attempts left for this test.",
     "not_enrolled": "Enrol in the course to open this lesson.",
     "consent_required": "Consent is required.",
@@ -307,7 +306,8 @@
     "customLabel": "Your profession",
     "customPlaceholder": "For example, general practitioner",
     "customInvalid": "Write the profession in words",
-    "customNote": "Below are courses and vacancies with “{{profession}}” in the title. Missing skills and a plan are only worked out for professions on the list for now.",
+    "customNote": "Below are courses and vacancies with “{{profession}}” in the title. The profession is not on our list, so we do not calculate an exact readiness, but you can still build a plan.",
+    "makePlan": "Build a plan",
     "customCourses": "Courses for this profession",
     "customNoCourses": "No courses with this title yet",
     "customNoVacancies": "No vacancies with this title yet",
@@ -792,13 +792,17 @@
     "openLinked": "Open",
     "reviews": "Plan history",
     "milestone": {
-      "foundation": "Month 1 — foundation",
-      "build": "Month 2 — build",
-      "prove": "Month 3 — prove it"
+      "foundation": "Stage 1 — foundation",
+      "build": "Stage 2 — build",
+      "prove": "Stage 3 — prove it"
     },
     "task": {
       "complete_profile": "Complete your profile",
       "build_portfolio_project": "Build a portfolio project",
+      "study_profession": "Find out what “{{profession}}” requires",
+      "talk_to_specialist": "Talk to someone in the profession",
+      "try_profession": "Try it out: {{profession}}",
+      "find_place": "Find a vacancy or an internship",
       "learn_skill": "Learn {{skill}}"
     },
     "type": {
@@ -816,6 +820,13 @@
     },
     "desc": {
       "close_gap": "Closes the gap in {{skill}}.",
+      "study_profession": "Look at 5 vacancies or descriptions of the profession and note which knowledge, documents and skills come up most.",
+      "talk_to_specialist": "Ask what a working day is like, where to study and how to start.",
+      "try_profession": "A small project, volunteering or a day beside a specialist. Then add it to your experience.",
+      "find_place": "Update your CV and apply to at least one offer.",
+      "about_profession": "A course for “{{profession}}”.",
+      "asked_in_vacancies": "Vacancies for your profession ask for this skill.",
+      "any_profession": "Useful in any profession.",
       "reach_level": "Reach level {{level}} in {{skill}}.",
       "portfolio": "Apply what you learned and add it to your portfolio."
     },
@@ -1755,7 +1766,7 @@
       "knowledge.explain": "Knowledge scores come from test and course results. The picture by area is below.",
       "gap.explain": "Readiness for “{{profession}}” is {{readiness}}%. Below is what you have and what is missing.",
       "gap.no_target": "Pick a target profession first, and I can say exactly what is missing.",
-      "gap.custom_target": "You are heading for “{{profession}}”. It is not on our list, so I cannot break its skills down exactly. Choose a close profession in Career and I will show what is missing.",
+      "gap.custom_target": "You are heading for “{{profession}}”. It is not on our list, so I cannot break its skills down exactly. You can still build a plan: open My plan for courses, skills and practical steps.",
       "next.tasks": "Today's tasks from your plan:",
       "next.no_plan": "There is no plan yet. Creating one turns this into a concrete step each day.",
       "progress.summary": "Where you stand: skills, how many are verified, and completed courses.",

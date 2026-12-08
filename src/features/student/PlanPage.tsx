@@ -311,6 +311,18 @@ export default function PlanPage() {
                           {t("plan.openLinked")}
                         </Link>
                       )}
+                      {task.type === "APPLICATION" && (
+                        <Link
+                          to={
+                            task.ref_type === "Vacancy" && task.ref_id
+                              ? `/student/jobs/${task.ref_id}`
+                              : "/student/jobs"
+                          }
+                          className="-my-3 shrink-0 py-3 text-sm font-medium text-brand-600 hover:text-brand-700"
+                        >
+                          {t("plan.openLinked")}
+                        </Link>
+                      )}
                       {task.ref_type === "Test" && task.ref_id && (
                         <Link
                           to={`/student/tests/${task.ref_id}/run`}

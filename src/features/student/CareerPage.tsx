@@ -10,6 +10,7 @@ import { useApiError } from "@/shared/hooks/useApiError";
 import { scoreTone } from "@/shared/lib/format";
 import {
   Button,
+  buttonClassName,
   Card,
   CardHeader,
   CardSkeleton,
@@ -289,9 +290,17 @@ export default function CareerPage() {
 
       {custom && customPath.data && (
         <>
-          <p className="max-w-[68ch] text-sm text-ink-600">
-            {t("career.customNote", { profession: custom })}
-          </p>
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="max-w-[68ch] text-sm text-ink-600">
+              {t("career.customNote", { profession: custom })}
+            </p>
+            <Link
+              to="/student/plan"
+              className={buttonClassName({ className: "shrink-0" })}
+            >
+              {t("career.makePlan")}
+            </Link>
+          </div>
           <div className="grid gap-6 lg:grid-cols-2">
             <CoursesCard
               title={t("career.customCourses")}
