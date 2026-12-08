@@ -124,9 +124,13 @@ export function AppShell({ navItems, portalLabel, accent = "brand" }: Props) {
    * measured from there. The status bar inset is therefore added to the
    * wrapper's padding and to the bar's sticky offset — added, not replaced,
    * so a phone with no notch reports zero and the geometry is unchanged.
+   *
+   * `flow-root` keeps the header's `mt-3` inside the wrapper. Without it the
+   * margin collapses out, every page is 0.75rem taller than the screen, and
+   * that stray scroll drags the side rail up towards the bar.
    */
   return (
-    <div className="min-h-dvh pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+    <div className="flow-root min-h-dvh pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <SkipLink />
 
       <header className="glass-bar sticky top-[calc(0.75rem+env(safe-area-inset-top))] z-30 mx-3 mt-3 rounded-(--radius-card) shadow-sm sm:mx-4 lg:mx-6">
@@ -208,8 +212,10 @@ export function AppShell({ navItems, portalLabel, accent = "brand" }: Props) {
             down, 0.75rem left at the bottom, and `overflow-hidden` so the
             nav's own scroll is cut by the corners instead of running past
             them. Its left margin matches the bar's at this breakpoint, which
-            is the only one it is ever shown at. */}
-        <aside className="glass-bar sticky top-[5.5rem] ml-6 hidden h-[calc(100dvh-6.25rem)] w-60 shrink-0 overflow-hidden rounded-(--radius-card) shadow-sm lg:block">
+            is the only one it is ever shown at. `mt-5` is the 1.25rem gap under
+            the bar: the sticky offset alone only opens it on a page taller than
+            the rail, and on a short one the two touched. */}
+        <aside className="glass-bar sticky top-[5.5rem] mt-5 ml-6 hidden h-[calc(100dvh-6.25rem)] w-60 shrink-0 overflow-hidden rounded-(--radius-card) shadow-sm lg:block">
           {sidebar}
         </aside>
 
